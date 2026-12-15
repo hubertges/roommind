@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
@@ -175,6 +175,32 @@ _HEAT_PLANT_SENSOR_SPECS: tuple[_PlantSensorSpec, ...] = (
     ),
 )
 
+# English entity names; the spec label is the Polish one, used when Home Assistant runs in Polish.
+_HEAT_PLANT_LABELS_EN: dict[str, str] = {
+    "state": "State",
+    "supply_temp": "Supply temperature",
+    "return_temp": "Return temperature",
+    "dhw_temp": "Hot water temperature",
+    "flue_temp": "Flue gas temperature",
+    "delta_t": "Delta T (supply-return)",
+    "power": "Heat output",
+    "burn_rate": "Fuel burn rate",
+    "fuel_today": "Fuel burned today",
+    "fuel_total": "Fuel burned total",
+    "cost_today": "Heating cost today",
+    "cost_total": "Heating cost total",
+    "fuel_remaining": "Fuel left in hopper",
+    "ash_level": "Ash pan fill",
+    "chimney_wear": "Chimney soot load",
+}
+
+
+def heat_plant_label(hass: Any, suffix: str, polish: str) -> str:
+    """Entity name part in the language of Home Assistant (Polish or English)."""
+    lang = str(getattr(getattr(hass, "config", None), "language", "") or "")
+    return polish if lang.lower().startswith("pl") else _HEAT_PLANT_LABELS_EN.get(suffix, polish)
+
+
 HEAT_PLANT_SENSOR_SUFFIXES = tuple(f"_{spec.suffix}" for spec in _HEAT_PLANT_SENSOR_SPECS)
 
 
@@ -331,9 +357,8 @@ class _RoomMindHumidifierDashboardSensor(CoordinatorEntity, SensorEntity):
     def name(self) -> str:
         store = self.coordinator.hass.data.get(DOMAIN, {}).get("store") if self.coordinator.hass else None
         room = store.get_room(self._area_id) if store else None
-        room_name = (
-            (room or {}).get("display_name")
-            or (_get_area_name(self.coordinator.hass, self._area_id) if self.coordinator.hass else self._area_id)
+        room_name = (room or {}).get("display_name") or (
+            _get_area_name(self.coordinator.hass, self._area_id) if self.coordinator.hass else self._area_id
         )
         return f"{room_name} {self._label}"
 
@@ -392,7 +417,11 @@ class RoomMindHumidityTargetSensor(_RoomMindHumidifierDashboardSensor):
         live = self._live()
         val = live.get("target_humidity")
         if val is None:
-            val = live.get("humidify_target") if live.get("humidify_target") is not None else live.get("dehumidify_target")
+            val = (
+                live.get("humidify_target")
+                if live.get("humidify_target") is not None
+                else live.get("dehumidify_target")
+            )
         return float(val) if isinstance(val, (int, float)) else None
 
 
@@ -446,17 +475,17 @@ class RoomMindHeatPlantSensor(CoordinatorEntity, SensorEntity):
     def _live(self) -> dict[str, Any]:
         plants_live = getattr(self.coordinator, "heat_plants_live", None)
         if isinstance(plants_live, dict) and self._plant_id in plants_live:
-            return plants_live[self._plant_id]
+            return cast(dict[str, Any], plants_live[self._plant_id])
         data_plants = (self.coordinator.data or {}).get("heat_plants")
         if isinstance(data_plants, dict) and self._plant_id in data_plants:
-            return data_plants[self._plant_id]
+            return cast(dict[str, Any], data_plants[self._plant_id])
         return {}
 
     @property
     def name(self) -> str:
         cfg = self._plant_cfg()
         plant_name = str(cfg.get("name") or self._plant_id)
-        return f"{plant_name} — {self._spec.label}"
+        return f"{plant_name} — {heat_plant_label(self.coordinator.hass, self._spec.suffix, self._spec.label)}"
 
     @property
     def native_unit_of_measurement(self) -> str | None:

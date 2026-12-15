@@ -2720,6 +2720,8 @@ export class RsHeatPlants extends LitElement {
     this._onAddPlant(
       plantTypeForBody(schematic.body),
       schematic as unknown as Record<string, unknown>,
+      undefined,
+      !preset,
     );
   }
 
@@ -2795,6 +2797,7 @@ export class RsHeatPlants extends LitElement {
     presetType: HeatPlantType = "pellet_boiler",
     schematic?: Record<string, unknown>,
     extra?: Partial<HeatPlantConfig>,
+    openEditor = false,
   ) {
     const id = `plant_${Date.now().toString(36)}`;
     const isFireplace = presetType === "fireplace";
@@ -2885,8 +2888,9 @@ export class RsHeatPlants extends LitElement {
     if (extra) Object.assign(newPlant, extra);
     if (schematic) newPlant.schematic = schematic;
     const next = [...this.heatPlants, newPlant];
-    // The new source opens straight in the schematic editor (type, hydraulics, rooms)
-    this._autoEditId = id;
+    // An empty drawing opens in the editor (parts are added there); a layout from the wizard or a
+    // preset is shown running, with a note to assign the entities in "Edit schematic".
+    if (openEditor) this._autoEditId = id;
     void this._savePlants(next);
   }
 

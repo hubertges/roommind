@@ -75,13 +75,7 @@ export class RoomMindPanel extends LitElement {
   @state() private _scheduleEntity: string | null = null;
   @state() private _scheduleRoom = "";
   /** "cover" / "climate" when the opener knew the kind, "" = the editor tells from its use. */
-  @state() private _scheduleKind:
-    | ""
-    | "climate"
-    | "ac"
-    | "humidity"
-    | "ventilation"
-    | "cover" = "";
+  @state() private _scheduleKind: "" | "climate" | "ac" | "humidity" | "ventilation" | "cover" = "";
   @state() private _scheduleOffAction: "eco" | "off" = "eco";
   /** The open room came from its analytics page; back returns there. */
   @state() private _roomFromAnalytics = false;
@@ -95,12 +89,16 @@ export class RoomMindPanel extends LitElement {
   @state() private _climateControlActive = true;
   @state() private _presenceEnabled = false;
   @state() private _priceEntity = "";
+  @state() private _outdoorHeatingMax = 22;
   @state() private _priceStatus: PriceStatus | null = null;
   @state() private _valveProtectionEnabled = false;
   @state() private _coilDryEnabled = false;
   @state() private _coilDryMinutes = 20;
   @state() private _coilDryMode = "fan_only";
   @state() private _coilDryFanMode = "low";
+  @state() private _moldDetectionEnabled = false;
+  @state() private _moldPreventionEnabled = false;
+  @state() private _moldPreventionIntensity = "medium";
   @state() private _anyoneHome = true;
   @state() private _presencePersons: string[] = [];
   @state() private _presenceAwayAction: PresenceAwayAction = "eco";
@@ -524,8 +522,12 @@ export class RoomMindPanel extends LitElement {
     >
       <p>${localize("panel.entity_filter_question.body", l)}</p>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
-        <ha-button @click=${() => void answer(false)}>${localize("panel.entity_filter_question.no", l)}</ha-button>
-        <ha-button raised @click=${() => void answer(true)}>${localize("panel.entity_filter_question.yes", l)}</ha-button>
+        <ha-button @click=${() => void answer(false)}
+          >${localize("panel.entity_filter_question.no", l)}</ha-button
+        >
+        <ha-button raised @click=${() => void answer(true)}
+          >${localize("panel.entity_filter_question.yes", l)}</ha-button
+        >
       </div>
     </rs-edit-dialog>`;
   }
@@ -539,6 +541,8 @@ export class RoomMindPanel extends LitElement {
         .kind=${this._scheduleKind}
         .rooms=${this._rooms}
         .scheduleOffAction=${this._scheduleOffAction}
+        .controlMode=${this._controlMode}
+        .outdoorHeatingMax=${this._outdoorHeatingMax}
         @schedule-closed=${this._onScheduleClosed}
       ></rs-schedule-editor>`;
     }
@@ -610,6 +614,7 @@ export class RoomMindPanel extends LitElement {
             .presenceAwayAction=${this._presenceAwayAction}
             .valveProtectionEnabled=${this._valveProtectionEnabled}
             .controlMode=${this._controlMode}
+            .outdoorHeatingMax=${this._outdoorHeatingMax}
             .coilDryEnabled=${this._coilDryEnabled}
             .coilDryMinutes=${this._coilDryMinutes}
             .coilDryMode=${this._coilDryMode}
@@ -617,6 +622,9 @@ export class RoomMindPanel extends LitElement {
             .outdoorTemp=${this._outdoorTemp}
             .vacationActive=${this._vacationActive}
             .vacationUntil=${this._vacationUntil}
+            .moldDetectionEnabled=${this._moldDetectionEnabled}
+            .moldPreventionEnabled=${this._moldPreventionEnabled}
+            .moldPreventionIntensityGlobal=${this._moldPreventionIntensity}
             @room-updated=${this._onRoomUpdated}
             @room-deleted=${this._onRoomDeleted}
             @open-analytics=${this._onGoToAnalytics}
@@ -763,6 +771,7 @@ export class RoomMindPanel extends LitElement {
         climate_control_active: boolean;
         presence_enabled: boolean;
         price_entity?: string;
+        outdoor_heating_max?: number;
         price_status?: PriceStatus | null;
         anyone_home: boolean;
         presence_persons: string[];
@@ -777,6 +786,9 @@ export class RoomMindPanel extends LitElement {
         heat_plants_live?: Record<string, HeatPlantLive>;
         entity_filter?: boolean | null;
         server_time?: number;
+        mold_detection_enabled: boolean;
+        mold_prevention_enabled: boolean;
+        mold_prevention_intensity: string;
       }>({
         type: "roommind/rooms/list",
       });
@@ -788,7 +800,8 @@ export class RoomMindPanel extends LitElement {
       this._heatPlants = result.heat_plants ?? [];
       this._heatPlantsLive = result.heat_plants_live ?? {};
       // a poll that started before the answer was saved must not ask again
-      this._entityFilter = result.entity_filter ?? (this._filterAnswered ? this._entityFilter : null);
+      this._entityFilter =
+        result.entity_filter ?? (this._filterAnswered ? this._entityFilter : null);
       setEntityFilterEnabled(this._entityFilter !== false);
       this._vacationActive = result.vacation_active ?? false;
       this._vacationTemp = result.vacation_temp ?? null;
@@ -806,12 +819,16 @@ export class RoomMindPanel extends LitElement {
       this._climateControlActive = result.climate_control_active ?? true;
       this._presenceEnabled = result.presence_enabled ?? false;
       this._priceEntity = result.price_entity ?? "";
+      this._outdoorHeatingMax = result.outdoor_heating_max ?? 22;
       this._priceStatus = result.price_status ?? null;
       this._valveProtectionEnabled = result.valve_protection_enabled ?? false;
       this._coilDryEnabled = result.coil_dry_enabled ?? false;
       this._coilDryMinutes = result.coil_dry_minutes ?? 20;
       this._coilDryMode = result.coil_dry_mode ?? "fan_only";
       this._coilDryFanMode = result.coil_dry_fan_mode ?? "low";
+      this._moldDetectionEnabled = result.mold_detection_enabled ?? false;
+      this._moldPreventionEnabled = result.mold_prevention_enabled ?? false;
+      this._moldPreventionIntensity = result.mold_prevention_intensity ?? "medium";
       this._anyoneHome = result.anyone_home ?? true;
       this._presencePersons = result.presence_persons ?? [];
       this._presenceAwayAction = result.presence_away_action ?? "eco";

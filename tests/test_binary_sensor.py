@@ -5,9 +5,9 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from homeassistant.helpers.typing import UNDEFINED
 
 from custom_components.roommind.binary_sensor import (
+    _UNDEFINED,
     RoomMindCoverPausedSensor,
     _create_room_binary_sensors,
     async_setup_entry,
@@ -204,7 +204,7 @@ def test_air_quality_sensor_name_follows_a_renamed_room():
     assert sensor.name == "Schlafzimmer air quality poor"
     room["display_name"] = "Kinderzimmer"
     assert sensor.name == "Kinderzimmer air quality poor"
-    assert RoomMindAirQualitySensor(coordinator, "bed").name is UNDEFINED
+    assert RoomMindAirQualitySensor(coordinator, "bed").name is _UNDEFINED
 
 
 def test_air_quality_sensor_falls_back_to_the_area_name():
@@ -289,4 +289,3 @@ def test_heat_plant_maintenance_binary_sensors():
     assert by_key["refill_needed"].extra_state_attributes["fuel_remaining_kg"] == 12.0
     assert by_key["ash_clean_needed"].is_on is False
     assert by_key["chimney_clean_needed"].is_on is True
-

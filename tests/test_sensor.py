@@ -287,4 +287,3 @@ def test_heat_plant_dashboard_sensors():
     assert by_suffix["ash_level"].native_value == 31.0
     assert by_suffix["chimney_wear"].native_value == 45.0
     assert all(s.entity_registry_enabled_default is True for s in sensors)
-

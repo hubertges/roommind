@@ -8,7 +8,8 @@ import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, RoomConfig } from "../../types";
 import { localize } from "../../utils/localize";
 import { isAdmin } from "../../utils/schedule-api";
-import { formatClock, haTimeZone, sameDayInZone } from "../../utils/analytics-time";
+import { formatClock, sameDayInZone } from "../../utils/analytics-time";
+import { formatTimeOfDay, timeLocale } from "../../utils/time-format";
 import { openEntityInfo } from "../../utils/events";
 import { roomNameOf, usageText, type ScheduleKind } from "../../utils/schedule-usage";
 import { tokens } from "../../styles/tokens";
@@ -88,10 +89,7 @@ export class RsScheduleOverview extends LitElement {
     );
     const ventOnly = items.filter(
       (i) =>
-        i.ventilationRooms.length &&
-        !i.rooms.length &&
-        !acOnly.includes(i) &&
-        !humOnly.includes(i),
+        i.ventilationRooms.length && !i.rooms.length && !acOnly.includes(i) && !humOnly.includes(i),
     );
     const covers = items.filter(
       (i) =>
@@ -122,7 +120,9 @@ export class RsScheduleOverview extends LitElement {
       }
       ${
         humOnly.length
-          ? html`<rs-list-card .heading=${this._t("Nawilżanie i osuszanie", "Humidification & Dehumidification")}>
+          ? html`<rs-list-card
+              .heading=${this._t("Nawilżanie i osuszanie", "Humidification & Dehumidification")}
+            >
               ${humOnly.map((i) => this._renderRow(i, "humidity"))}
             </rs-list-card>`
           : nothing
@@ -155,8 +155,7 @@ export class RsScheduleOverview extends LitElement {
       l,
     );
     const on = this.hass.states[item.entityId]?.state === "on";
-    const openKind: "" | ScheduleKind =
-      kind === "climate" && !item.rooms.length ? "" : kind;
+    const openKind: "" | ScheduleKind = kind === "climate" && !item.rooms.length ? "" : kind;
     return html`<rs-list-row
       clickable
       chevron
@@ -181,15 +180,10 @@ export class RsScheduleOverview extends LitElement {
     const on = st.state === "on";
     const next = Date.parse(String(st.attributes?.next_event ?? ""));
     if (!Number.isFinite(next)) return localize(on ? "schedules.on" : "schedules.off", l);
-    const zone = haTimeZone(this.hass);
-    const time = sameDayInZone(next, Date.now(), zone)
-      ? formatClock(next, l, zone)
-      : new Intl.DateTimeFormat(l, {
-          weekday: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: zone,
-        }).format(next);
+    const clock = timeLocale(this.hass);
+    const time = sameDayInZone(next, Date.now(), clock.time_zone)
+      ? formatClock(next, clock)
+      : formatTimeOfDay(next, clock, { weekday: "short" });
     return localize(on ? "schedules.on_until" : "schedules.off_until", l, { time });
   }
 
@@ -217,7 +211,11 @@ export class RsScheduleOverview extends LitElement {
             icon: "mdi:thermometer",
           },
           { value: "ac", label: this._t("Klimatyzacja", "AC"), icon: "mdi:snowflake" },
-          { value: "humidity", label: this._t("Nawilżanie", "Humidity"), icon: "mdi:air-humidifier" },
+          {
+            value: "humidity",
+            label: this._t("Nawilżanie", "Humidity"),
+            icon: "mdi:air-humidifier",
+          },
           { value: "ventilation", label: this._t("Wentylacja", "Ventilation"), icon: "mdi:fan" },
           { value: "cover", label: localize("schedules.kind_cover", l), icon: "mdi:blinds" },
         ]}

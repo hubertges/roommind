@@ -42,7 +42,10 @@ export class RsSettingsGeneral extends RsSettingsBase {
           .checked=${this.entityFilter}
           @toggle-changed=${(e: CustomEvent<boolean>) => this._fire("entityFilter", e.detail)}
         >
-          <rs-info-icon slot="end" .text=${localize("settings.entity_filter_hint", l)}></rs-info-icon>
+          <rs-info-icon
+            slot="end"
+            .text=${localize("settings.entity_filter_hint", l)}
+          ></rs-info-icon>
         </rs-list-row>
       </div>
       ${

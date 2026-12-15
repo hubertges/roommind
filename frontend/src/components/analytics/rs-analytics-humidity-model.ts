@@ -79,7 +79,9 @@ export class RsAnalyticsHumidityModel extends LitElement {
     const observations = hm.n_observations ?? hm.n_samples ?? 0;
 
     return html`
-      <rs-list-card .heading=${this._t("Status modelu nawilżania (MPC)", "Humidity Model Status (MPC)")}>
+      <rs-list-card
+        .heading=${this._t("Status modelu nawilżania (MPC)", "Humidity Model Status (MPC)")}
+      >
         ${this._controlChip(hm)}
         <div class="wrap">
           <div class="top">
@@ -161,7 +163,8 @@ export class RsAnalyticsHumidityModel extends LitElement {
     const activeRuns = canH && canD ? Math.max(nHum, nDehum) : canD && !canH ? nDehum : nHum;
 
     const idleDone = nIdle >= MIN_HUM_IDLE_SAMPLES;
-    const dataDone = mpcActive || (idleDone && (activeRuns >= MIN_HUM_ACTIVE_SAMPLES || (!canH && !canD)));
+    const dataDone =
+      mpcActive || (idleDone && (activeRuns >= MIN_HUM_ACTIVE_SAMPLES || (!canH && !canD)));
     const accurate =
       hm.prediction_std_idle != null &&
       hm.prediction_std_idle < MAX_HUM_PRED_STD &&
@@ -188,7 +191,10 @@ export class RsAnalyticsHumidityModel extends LitElement {
       this.controlMode === "bangbang"
         ? {
             title: this._t("Sterowanie predykcyjne", "Predictive control"),
-            sub: this._t("Wyłączone — aktywne proste sterowanie progowe.", "Disabled — simple threshold control active."),
+            sub: this._t(
+              "Wyłączone — aktywne proste sterowanie progowe.",
+              "Disabled — simple threshold control active.",
+            ),
             icon: "mdi:power",
             state: "off",
           }
@@ -256,7 +262,10 @@ export class RsAnalyticsHumidityModel extends LitElement {
 
     const step5Minutes = (netRate: number) =>
       netRate > 0.2
-        ? this._t(`ok. ${formatMinutes((60 * 5) / netRate, this.language)}`, `~${formatMinutes((60 * 5) / netRate, this.language)}`)
+        ? this._t(
+            `ok. ${formatMinutes((60 * 5) / netRate, this.language)}`,
+            `~${formatMinutes((60 * 5) / netRate, this.language)}`,
+          )
         : this._t("zbyt mała rezerwa mocy", "insufficient capacity");
 
     if (canH && (hm.n_humidifying ?? 0) >= MIN_HUM_ACTIVE_SAMPLES && qHum > 0) {
@@ -311,7 +320,10 @@ export class RsAnalyticsHumidityModel extends LitElement {
                     `Pokój ${formatNumber(now.room, this.hass, 1)}% RH${now.outdoorEq != null ? ` · równoważnik zewn. ${formatNumber(now.outdoorEq, this.hass, 0)}% RH` : ""}`,
                     `Room ${formatNumber(now.room, this.hass, 1)}% RH${now.outdoorEq != null ? ` · outdoor eq. ${formatNumber(now.outdoorEq, this.hass, 0)}% RH` : ""}`,
                   )
-                : this._t("MPC aktywnie planuje nawilżanie i osuszanie.", "MPC actively schedules humidification.")
+                : this._t(
+                    "MPC aktywnie planuje nawilżanie i osuszanie.",
+                    "MPC actively schedules humidification.",
+                  )
             }</small
           >
         </div>
@@ -393,7 +405,10 @@ export class RsAnalyticsHumidityModel extends LitElement {
           hasIdle && kVent > 0
             ? `${formatNumber(kVent * HUMIDITY_REF_DELTA_RH, this.hass, 2)} % RH/h`
             : null,
-        sub: this._t(`przy różnicy ${HUMIDITY_REF_DELTA_RH}% RH`, `at ${HUMIDITY_REF_DELTA_RH}% RH difference`),
+        sub: this._t(
+          `przy różnicy ${HUMIDITY_REF_DELTA_RH}% RH`,
+          `at ${HUMIDITY_REF_DELTA_RH}% RH difference`,
+        ),
         info: this._t(
           "Tempo samoistnego wysychania lub zawilgacania pokoju przez wentylację i ściany.",
           "Natural rate of drying or moistening through ventilation and building envelope.",
@@ -474,7 +489,8 @@ export class RsAnalyticsHumidityModel extends LitElement {
           : canH
             ? hm.prediction_std_humidify
             : hm.prediction_std_dehumidify;
-      const hasActive = (canH && nHum >= MIN_HUM_ACTIVE_SAMPLES) || (canD && nDehum >= MIN_HUM_ACTIVE_SAMPLES);
+      const hasActive =
+        (canH && nHum >= MIN_HUM_ACTIVE_SAMPLES) || (canD && nDehum >= MIN_HUM_ACTIVE_SAMPLES);
       tiles.push({
         icon: "mdi:bullseye",
         label: this._t("Odchylenie prognozy (praca)", "Prediction error (active)"),

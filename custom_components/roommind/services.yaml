@@ -1,21 +1,54 @@
+set_override:
+  target:
+    entity:
+      integration: roommind
+      domain: climate
+  fields:
+    preset:
+      selector:
+        select:
+          translation_key: override_preset
+          options:
+            - comfort
+            - eco
+    temperature:
+      selector:
+        number:
+          min: 0
+          max: 250
+          step: 0.1
+          mode: box
+    target_temp_low:
+      selector:
+        number:
+          min: 0
+          max: 250
+          step: 0.1
+          mode: box
+    target_temp_high:
+      selector:
+        number:
+          min: 0
+          max: 250
+          step: 0.1
+          mode: box
+    duration:
+      example: "01:30:00"
+      selector:
+        duration:
+    until:
+      selector:
+        datetime:
+    until_next_change:
+      selector:
+        boolean:
 log_heat_plant_fuel:
-  name: Zapisz opał źródła ciepła (kg)
-  description: >-
-    Dodaje zasyp opału do zasobnika/kominka (mode: refill) lub zapisuje ręcznie
-    spaloną ilość opału w kilogramach (mode: burned). Idealne do automatyzacji
-    z tagami NFC lub przyciskiem w kotłowni.
   fields:
     plant_id:
-      name: ID źródła ciepła
-      description: >-
-        Opcjonalne ID pieca lub kominka (np. z konfiguracji źródeł ciepła).
-        Jeśli puste, automatycznie wybierze pierwsze źródło na paliwo stałe.
       required: false
       selector:
         text:
     kg:
-      name: Ilość opału (kg)
-      description: Masa opału w kilogramach (np. 25 dla worka ekogroszku lub pelletu).
       required: true
       default: 25
       selector:
@@ -25,53 +58,31 @@ log_heat_plant_fuel:
           step: 0.5
           unit_of_measurement: kg
     mode:
-      name: Tryb zapisu
-      description: >-
-        "refill" = dosyp do zasobnika (zwiększa zapas i kasuje alert dołożenia),
-        "burned" = spalone kg (dolicza do zużycia, kWh, kosztu, popiołu i komina).
       required: false
       default: refill
       selector:
         select:
+          translation_key: fuel_log_mode
           options:
-            - label: Zasyp / dołożenie do zasobnika (refill)
-              value: refill
-            - label: Spalone paliwo (burned)
-              value: burned
+            - refill
+            - burned
 
 confirm_heat_plant_maintenance:
-  name: Potwierdź obsługę pieca / kominka
-  description: >-
-    Potwierdza wykonanie czynności obsługowej (dołożenie opału, opróżnienie
-    zbiornika na popiół lub czyszczenie komina), zeruje odpowiedni licznik i
-    zamyka aktywne powiadomienie.
   fields:
     plant_id:
-      name: ID źródła ciepła
-      description: >-
-        Opcjonalne ID pieca lub kominka. Jeśli puste, wybierze pierwsze źródło
-        na paliwo stałe.
       required: false
       selector:
         text:
     action:
-      name: Wykonana czynność
-      description: Rodzaj potwierdzanej obsługi pieca lub komina.
       required: true
       selector:
         select:
+          translation_key: maintenance_action
           options:
-            - label: Dołożono opał / zasypano zasobnik (refill)
-              value: refill
-            - label: Opróżniono popielnik (ash_cleaned)
-              value: ash_cleaned
-            - label: Wyczyszczono komin (chimney_cleaned)
-              value: chimney_cleaned
+            - refill
+            - ash_cleaned
+            - chimney_cleaned
     kg:
-      name: Zasypana masa (kg, tylko dla refill)
-      description: >-
-        Opcjonalna ilość dosypanego opału w kg dla akcji "refill". Jeśli puste,
-        ustawia pełną pojemność zasobnika.
       required: false
       selector:
         number:

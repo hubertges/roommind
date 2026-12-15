@@ -19,10 +19,12 @@ from .const import (
     DEFAULT_HEAT_SOURCE_OUTDOOR_THRESHOLD,
     DEFAULT_HEAT_SOURCE_PRIMARY_DELTA,
     DEFAULT_OCCUPANCY_ECO_DELAY_MINUTES,
+    DEFAULT_OVERRIDE_DURATION_MINUTES,
     DEFAULT_PM10_THRESHOLD,
     DEFAULT_PM25_THRESHOLD,
     DEFAULT_ROOM_FAN_MODE,
     DOMAIN,
+    OVERRIDE_DURATION_SCHEDULE,
 )
 from .utils.device_utils import (
     devices_to_legacy,
@@ -368,6 +370,10 @@ class RoomMindStore:
             "room_fan_entity": config.get("room_fan_entity", ""),
             "room_fan_mode": config.get("room_fan_mode", DEFAULT_ROOM_FAN_MODE),
             "ac_dry_enabled": config.get("ac_dry_enabled", True),
+            "override_duration_mode": config.get("override_duration_mode", OVERRIDE_DURATION_SCHEDULE),
+            "override_duration_minutes": config.get("override_duration_minutes", DEFAULT_OVERRIDE_DURATION_MINUTES),
+            "mold_enabled": config.get("mold_enabled", True),
+            "mold_prevention_intensity": config.get("mold_prevention_intensity", ""),
             "humidity_schedules": config.get("humidity_schedules", []),
             "humidity_schedule_selector_entity": config.get("humidity_schedule_selector_entity", ""),
             "ac_schedules": config.get("ac_schedules", []),
@@ -416,7 +422,10 @@ class RoomMindStore:
             raise KeyError(f"Room '{area_id}' not found")
 
         # Prevent overriding the area_id
-        changes.pop("area_id", None)
+        changes = {k: v for k, v in changes.items() if k != "area_id"}
+        if ("override_heat" in changes or "override_cool" in changes) and "override_home_seen" not in changes:
+            # A new or cleared override starts unarmed for presence_ends_override
+            changes["override_home_seen"] = False
 
         self._data[area_id].update(changes)
         await self._async_save()

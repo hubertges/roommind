@@ -240,23 +240,11 @@ class HumidityMPCOptimizer:
         else:
             delta_dehum = 0.0
 
-        need_humidify = (
-            self.can_humidify
-            and h_target is not None
-            and delta_hum > 1e-6
-            and H_idle < h_target
-        )
-        need_dehumidify = (
-            self.can_dehumidify
-            and d_target is not None
-            and delta_dehum > 1e-6
-            and H_idle > d_target
-        )
+        need_humidify = self.can_humidify and h_target is not None and delta_hum > 1e-6 and H_idle < h_target
+        need_dehumidify = self.can_dehumidify and d_target is not None and delta_dehum > 1e-6 and H_idle > d_target
 
         if need_humidify and h_target is not None:
-            energy_bias = (self.w_energy * self.model.Q_humidify) / (
-                200.0 * self.w_comfort * delta_hum
-            )
+            energy_bias = (self.w_energy * self.model.Q_humidify) / (200.0 * self.w_comfort * delta_hum)
             p_star = (h_target - H_idle) / delta_hum - energy_bias
             if p_star <= 0.0:
                 return 0.0, MODE_IDLE
@@ -264,9 +252,7 @@ class HumidityMPCOptimizer:
             return p_clamped, MODE_HUMIDIFYING
 
         if need_dehumidify and d_target is not None:
-            energy_bias = (self.w_energy * self.model.Q_dehumidify) / (
-                200.0 * self.w_comfort * delta_dehum
-            )
+            energy_bias = (self.w_energy * self.model.Q_dehumidify) / (200.0 * self.w_comfort * delta_dehum)
             p_star = (H_idle - d_target) / delta_dehum - energy_bias
             if p_star <= 0.0:
                 return 0.0, MODE_IDLE
@@ -286,27 +272,21 @@ class HumidityMPCOptimizer:
         if not outdoor_series:
             outdoor_series = [50.0] * N
         elif len(outdoor_series) < N:
-            outdoor_series = list(outdoor_series) + [outdoor_series[-1]] * (
-                N - len(outdoor_series)
-            )
+            outdoor_series = list(outdoor_series) + [outdoor_series[-1]] * (N - len(outdoor_series))
         else:
             outdoor_series = list(outdoor_series[:N])
 
         if not target_series:
             target_series = [TargetHumidities()] * N
         elif len(target_series) < N:
-            target_series = list(target_series) + [target_series[-1]] * (
-                N - len(target_series)
-            )
+            target_series = list(target_series) + [target_series[-1]] * (N - len(target_series))
         else:
             target_series = list(target_series[:N])
 
         available = self._available_actions()
         if len(available) == 1:
             actions = [MODE_IDLE] * N
-            _, humidities = self._evaluate_candidate(
-                actions, H_room, outdoor_series, target_series
-            )
+            _, humidities = self._evaluate_candidate(actions, H_room, outdoor_series, target_series)
             return HumidityMPCPlan(
                 actions=actions,
                 humidities=humidities,
@@ -376,9 +356,7 @@ class HumidityMPCOptimizer:
                     ),
                     N,
                 )
-                drop_target = (
-                    dehumidify_series[drop_block] if drop_block < N else first_d
-                )
+                drop_target = dehumidify_series[drop_block] if drop_block < N else first_d
                 for i in range(N):
                     t = effective_targets[i]
                     if i < pd_start and first_d is not None:
