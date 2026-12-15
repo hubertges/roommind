@@ -110,9 +110,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
             plant_id, str(call.data["action"]), kg=call.data.get("kg")
         )
         if not ok:
-            _LOGGER.warning(
-                "RoomMind service %s: heat plant '%s' not found", SERVICE_CONFIRM_MAINTENANCE, plant_id
-            )
+            _LOGGER.warning("RoomMind service %s: heat plant '%s' not found", SERVICE_CONFIRM_MAINTENANCE, plant_id)
             return
         await store.async_save_settings({"heat_plant_state": coordinator._heat_plant_manager.get_state()})
         await coordinator.async_request_refresh()

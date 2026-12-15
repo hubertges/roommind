@@ -185,9 +185,7 @@ async def test_non_extinguishable_coal_boiler_and_fireplace_fire_hold(hass):
 
     boiler_climate = "climate.ekogroszek"
     states = {
-        boiler_climate: SimpleNamespace(
-            state="heat", attributes={"temperature": 60.0, "hvac_modes": ["heat", "off"]}
-        ),
+        boiler_climate: SimpleNamespace(state="heat", attributes={"temperature": 60.0, "hvac_modes": ["heat", "off"]}),
         SUPPLY_SENSOR: SimpleNamespace(state="55.0", attributes={"unit_of_measurement": "°C"}),
         CH_PUMP: SimpleNamespace(state="off", attributes={}),
     }
@@ -238,14 +236,8 @@ async def test_non_extinguishable_coal_boiler_and_fireplace_fire_hold(hass):
     assert live["cannot_extinguish"] is True
     assert live["state"] == "hold"
     assert live["in_fire_hold"] is True
-    assert all(
-        not (srv == "set_hvac_mode" and data.get("hvac_mode") == "off")
-        for _, srv, data in calls
-    )
-    assert any(
-        srv == "set_temperature" and data.get("temperature") == 42.0
-        for _, srv, data in calls
-    )
+    assert all(not (srv == "set_hvac_mode" and data.get("hvac_mode") == "off") for _, srv, data in calls)
+    assert any(srv == "set_temperature" and data.get("temperature") == 42.0 for _, srv, data in calls)
 
     # Advance 30 min in fire-hold -> standby burn should still accumulate at min_power_pct,
     # and hopper/ash/chimney counters automatically advance with elapsed time without clicking refill!
@@ -654,8 +646,8 @@ async def test_heat_plant_ha_services_log_fuel_and_confirm_maintenance(hass):
 
 
 @pytest.mark.asyncio
-async def test_galmet_elider_telemetry_feeder_cycle_radiator_losses_and_warnings(hass):
-    """Verify Galmet eLider sensors, feeder work/pause cycle, radiator pipe losses, warnings, and Boiler MPC."""
+async def test_controller_telemetry_feeder_cycle_radiator_losses_and_warnings(hass):
+    """Verify boiler controller sensors, feeder work/pause cycle, radiator pipe losses, warnings, and Boiler MPC."""
     from unittest.mock import patch
 
     states = {
@@ -681,8 +673,8 @@ async def test_galmet_elider_telemetry_feeder_cycle_radiator_losses_and_warnings
 
     mgr = HeatPlantManager(hass)
     plant_cfg = {
-        "id": "galmet_1",
-        "name": "Galmet eLider",
+        "id": "pellet_1",
+        "name": "Pellet boiler",
         "plant_type": PLANT_TYPE_COAL_BOILER,
         "enabled": True,
         "cannot_extinguish": True,
@@ -730,7 +722,7 @@ async def test_galmet_elider_telemetry_feeder_cycle_radiator_losses_and_warnings
     rs = {AREA: {"mode": MODE_HEATING, "commanded_mode": MODE_HEATING, "heating_power": 60}}
     settings = {"climate_control_active": True, "heat_plants": [plant_cfg]}
 
-    live = (await mgr.async_process(rooms, rs, settings, outdoor_temp=2.0))["galmet_1"]
+    live = (await mgr.async_process(rooms, rs, settings, outdoor_temp=2.0))["pellet_1"]
     assert live["dhw_supply_temp"] == 52.0
     assert live["dhw_circulation_pump_active"] is True
     assert live["feeder_temp"] == 31.0
@@ -757,9 +749,9 @@ async def test_galmet_elider_telemetry_feeder_cycle_radiator_losses_and_warnings
     assert live["recommended_supply_temp"] is not None
 
     # Refill with bags & calibration
-    assert mgr.log_fuel("galmet_1", 0.0, mode="refill", bags=2.0, filled_to_full=True) is True
-    assert mgr._states["galmet_1"].total_refilled_kg == pytest.approx(50.0)
-    assert mgr._states["galmet_1"].total_refilled_bags == pytest.approx(2.0)
+    assert mgr.log_fuel("pellet_1", 0.0, mode="refill", bags=2.0, filled_to_full=True) is True
+    assert mgr._states["pellet_1"].total_refilled_kg == pytest.approx(50.0)
+    assert mgr._states["pellet_1"].total_refilled_bags == pytest.approx(2.0)
 
     # Setpoints write to HA entities
     updated_cfg = {**plant_cfg, "target_supply_temp": 58.0, "dhw_target_temp": 53.0, "boiler_mode": "heating"}
@@ -774,7 +766,7 @@ async def test_galmet_elider_telemetry_feeder_cycle_radiator_losses_and_warnings
         "custom_components.roommind.managers.heat_plant_manager.async_send_notification",
         new=AsyncMock(),
     ) as mock_notify:
-        live_alarm = (await mgr.async_process(rooms, rs, settings, outdoor_temp=2.0))["galmet_1"]
+        live_alarm = (await mgr.async_process(rooms, rs, settings, outdoor_temp=2.0))["pellet_1"]
         assert live_alarm["feeder_overheat_warning"] is True
         assert any(w["code"] == "feeder_overheat" and w["severity"] == "critical" for w in live_alarm["warnings"])
         assert mock_notify.await_count >= 1
@@ -817,6 +809,3 @@ async def test_cold_boiler_zero_burn_and_hydraulic_delta_t(hass):
     live_warm = (await mgr.async_process(rooms, rs_heat, settings))["hyd_1"]
     assert live_warm["fuel_source_mode"] == "hydraulic_delta_t"
     assert live_warm["current_thermal_kw"] == pytest.approx(0.06977 * 12.0 * 10.0, rel=0.05)
-
-
-

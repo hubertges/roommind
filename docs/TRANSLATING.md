@@ -1,7 +1,8 @@
 # Translating RoomMind
 
-RoomMind follows the language of the Home Assistant user profile. Polish and English are complete.
-Every other language falls back to English for anything not translated yet.
+RoomMind follows the language of the Home Assistant user profile. The panel is translated into English,
+German, French, Italian, Spanish and Polish; the heat-source and boiler-room texts into Polish and English.
+Anything not translated yet falls back to English.
 
 There are three kinds of text, each in its own file. Adding a language never needs a code change:
 drop the files in, run `npm run build` in `frontend/`.

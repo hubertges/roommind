@@ -56,6 +56,8 @@ DETAIL_FIELDS = [
     # What the model learned from (analytics backtest): signed delivered power share
     # (+ heating, - cooling), sun behind the covers, residual heat share, occupancy
     *MODEL_INPUT_FIELDS,
+    # Boiler flow temperature (global sensor), display only (#251)
+    "flow_temp",
 ]
 START_FIELDS = {MODE_HEATING: "heat_starts", MODE_COOLING: "cool_starts"}
 HUMIDITY_START_FIELDS = {MODE_HUMIDIFYING: "humidify_starts", MODE_DEHUMIDIFYING: "dehumidify_starts"}
@@ -197,10 +199,10 @@ class HistoryStore:
                     "dehumidify_target": data.get("dehumidify_target", ""),
                     "humidifying_power": data.get("humidifying_power", ""),
                     **{field: data.get(field, "") for field in MODEL_INPUT_FIELDS},
+                    "flow_temp": data.get("flow_temp", ""),
                     **{key: int(mode == run and previous != run) for run, key in START_FIELDS.items()},
                     **{
-                        key: int(h_action == run and prev_h_action != run)
-                        for run, key in HUMIDITY_START_FIELDS.items()
+                        key: int(h_action == run and prev_h_action != run) for run, key in HUMIDITY_START_FIELDS.items()
                     },
                 }
             )
@@ -211,6 +213,7 @@ class HistoryStore:
         ts = timestamp or time.time()
         path = self._plant_path(plant_id, "detail")
         self._migrate_header(path, PLANT_DETAIL_FIELDS)
+
         def _opt(key: str) -> object:
             v = data.get(key)
             return v if v is not None else ""
@@ -503,6 +506,7 @@ class HistoryStore:
                 "dehumidify_target",
                 "humidifying_power",
                 *MODEL_INPUT_FIELDS,
+                "flow_temp",
             ):
                 vals = [v for r in bucket if (v := self._float(r.get(field, ""))) is not None]
                 avg_row[field] = round(sum(vals) / len(vals), 2) if vals else ""

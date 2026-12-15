@@ -18,8 +18,8 @@ describe("tr (inline Polish/English texts)", () => {
 describe("panel locales", () => {
   it("are picked up from the locales folder, Polish included", () => {
     expect(availableLanguages()).toEqual(expect.arrayContaining(["en", "pl", "de"]));
-    expect(localize("panel.tab.rooms", "pl")).toBe("Pokoje");
-    expect(localize("panel.tab.rooms", "pl-PL")).toBe("Pokoje");
+    expect(localize("panel.tab.rooms", "pl")).toBe("Pomieszczenia");
+    expect(localize("panel.tab.rooms", "pl-PL")).toBe("Pomieszczenia");
   });
   it("Polish has every English key with the same placeholders", () => {
     const ph = (v: string) => (v.match(/\{\w+\}/g) ?? []).sort().join(",");

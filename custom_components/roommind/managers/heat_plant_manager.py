@@ -169,9 +169,7 @@ def siegert_efficiency_pct(
     return max(30.0, min(98.0, 100.0 - stack_loss - radiation_loss_pct))
 
 
-def _normalize_fuel_reading(
-    value: float, unit: str, fuel_type: str, gas_kwh_m3: float, oil_kwh_l: float
-) -> float:
+def _normalize_fuel_reading(value: float, unit: str, fuel_type: str, gas_kwh_m3: float, oil_kwh_l: float) -> float:
     """A fuel meter reading in the plant's fuel unit: kg (solid), m³ (gas) or litres (oil).
 
     Gas meters may report litres or kWh, oil meters m³ or kWh; those are converted.
@@ -398,9 +396,7 @@ class HeatPlantConfig:
             boiler_target_temp_entity=str(data.get("boiler_target_temp_entity") or ""),
             dhw_target_temp_entity=str(data.get("dhw_target_temp_entity") or ""),
             target_supply_temp=float(data.get("target_supply_temp", 55.0) or 55.0),
-            idle_supply_temp=float(
-                data.get("idle_supply_temp", 42.0 if cannot_extinguish else 35.0) or 35.0
-            ),
+            idle_supply_temp=float(data.get("idle_supply_temp", 42.0 if cannot_extinguish else 35.0) or 35.0),
             off_mode=str(data.get("off_mode") or default_off_mode),
             min_rooms_demand=max(1, int(data.get("min_rooms_demand", 1) or 1)),
             supply_temp_sensor=str(data.get("supply_temp_sensor") or ""),
@@ -452,14 +448,21 @@ class HeatPlantConfig:
             feeder_entity=str(data.get("feeder_entity") or ""),
             feeder_kg_per_hour=max(0.1, float(data.get("feeder_kg_per_hour", 12.0) or 12.0)),
             hopper_capacity_kg=max(1.0, float(data.get("hopper_capacity_kg", 100.0) or 100.0)),
-            bag_weight_kg=max(1.0, min(100.0, float(data.get("bag_weight_kg", default_bag_weight) or default_bag_weight))),
+            bag_weight_kg=max(
+                1.0, min(100.0, float(data.get("bag_weight_kg", default_bag_weight) or default_bag_weight))
+            ),
             hopper_level_sensor=str(data.get("hopper_level_sensor") or ""),
             ash_content_pct=max(0.0, min(40.0, float(data.get("ash_content_pct", default_ash_pct)))),
             feeder_max_temp=max(35.0, min(95.0, float(data.get("feeder_max_temp", 60.0) or 60.0))),
             flue_max_temp=max(100.0, min(500.0, float(data.get("flue_max_temp", 220.0) or 220.0))),
             return_min_temp=max(20.0, min(65.0, float(data.get("return_min_temp", 45.0) or 45.0))),
-            min_boiler_temp_alert=max(0.0, min(65.0, float(data.get("min_boiler_temp_alert", 35.0) if "min_boiler_temp_alert" in data else 35.0))),
-            distribution_loss_alert_pct=max(5.0, min(80.0, float(data.get("distribution_loss_alert_pct", 25.0) or 25.0))),
+            min_boiler_temp_alert=max(
+                0.0,
+                min(65.0, float(data.get("min_boiler_temp_alert", 35.0) if "min_boiler_temp_alert" in data else 35.0)),
+            ),
+            distribution_loss_alert_pct=max(
+                5.0, min(80.0, float(data.get("distribution_loss_alert_pct", 25.0) or 25.0))
+            ),
             notify_warnings_enabled=bool(data.get("notify_warnings_enabled", True)),
             notify_refill_enabled=bool(data.get("notify_refill_enabled", False)),
             refill_alert_kg=max(0.0, float(data.get("refill_alert_kg", 20.0) or 0.0)),
@@ -974,18 +977,10 @@ class HeatPlantManager:
     async def async_apply_setpoints(self, plant: HeatPlantConfig) -> None:
         """Immediately push configured boiler & DHW target temperatures to optional HA setpoint entities."""
         if plant.boiler_target_temp_entity:
-            t_target = (
-                plant.idle_supply_temp
-                if plant.boiler_mode == BOILER_MODE_HOLD
-                else plant.target_supply_temp
-            )
-            await self._async_write_temp_entity(
-                plant.boiler_target_temp_entity, t_target, "boiler target temp"
-            )
+            t_target = plant.idle_supply_temp if plant.boiler_mode == BOILER_MODE_HOLD else plant.target_supply_temp
+            await self._async_write_temp_entity(plant.boiler_target_temp_entity, t_target, "boiler target temp")
         if plant.dhw_target_temp_entity:
-            await self._async_write_temp_entity(
-                plant.dhw_target_temp_entity, plant.dhw_target_temp, "DHW target temp"
-            )
+            await self._async_write_temp_entity(plant.dhw_target_temp_entity, plant.dhw_target_temp, "DHW target temp")
 
     def _read_temp_celsius(self, entity_id: str, label: str) -> float | None:
         if not entity_id:
@@ -1032,9 +1027,7 @@ class HeatPlantManager:
             room_id = entry.get("room_id", "")
             pipe_len = float(entry.get("pipe_length_m", 0.0) or 0.0)
             st_obj = self.hass.states.get(eid)
-            friendly = entry.get("name") or (
-                str(st_obj.attributes.get("friendly_name") or eid) if st_obj else eid
-            )
+            friendly = entry.get("name") or (str(st_obj.attributes.get("friendly_name") or eid) if st_obj else eid)
             room_temp: float | None = None
             if room_id and room_id in room_states:
                 rt = room_states[room_id].get("current_temp")
@@ -1241,9 +1234,7 @@ class HeatPlantManager:
                         context=make_roommind_context(),
                     )
                 except Exception:  # noqa: BLE001
-                    _LOGGER.warning(
-                        "Heat plant '%s': water_heater.set_temperature failed", plant.name, exc_info=True
-                    )
+                    _LOGGER.warning("Heat plant '%s': water_heater.set_temperature failed", plant.name, exc_info=True)
             return
 
         if domain == "climate":
@@ -1261,9 +1252,7 @@ class HeatPlantManager:
                             context=make_roommind_context(),
                         )
                     except Exception:  # noqa: BLE001
-                        _LOGGER.warning(
-                            "Heat plant '%s': climate.set_hvac_mode failed", plant.name, exc_info=True
-                        )
+                        _LOGGER.warning("Heat plant '%s': climate.set_hvac_mode failed", plant.name, exc_info=True)
                 cur_sp = st.attributes.get("temperature")
                 if cur_sp is None or abs(float(cur_sp) - target_ha) > 0.5:
                     try:
@@ -1275,9 +1264,7 @@ class HeatPlantManager:
                             context=make_roommind_context(),
                         )
                     except Exception:  # noqa: BLE001
-                        _LOGGER.warning(
-                            "Heat plant '%s': climate.set_temperature failed", plant.name, exc_info=True
-                        )
+                        _LOGGER.warning("Heat plant '%s': climate.set_temperature failed", plant.name, exc_info=True)
             else:
                 # Non-extinguishable sources NEVER enter hvac_mode="off": they hold at idle_supply_temp!
                 use_temp_hold = plant.cannot_extinguish or plant.off_mode == "temperature"
@@ -1317,9 +1304,7 @@ class HeatPlantManager:
                             context=make_roommind_context(),
                         )
                     except Exception:  # noqa: BLE001
-                        _LOGGER.warning(
-                            "Heat plant '%s': climate.set_hvac_mode off failed", plant.name, exc_info=True
-                        )
+                        _LOGGER.warning("Heat plant '%s': climate.set_hvac_mode off failed", plant.name, exc_info=True)
 
     def _compute_thermal_power_factor(
         self,
@@ -1342,11 +1327,7 @@ class HeatPlantManager:
         - When heating/DHW or in fire-hold, blends measured ΔT (heat extraction), supply temperature,
           flue temperature, blower fan %, and room demand.
         """
-        min_hold_pf = (
-            max(0.05, plant.min_power_pct / 100.0)
-            if (plant.cannot_extinguish and plant.enabled)
-            else 0.0
-        )
+        min_hold_pf = max(0.05, plant.min_power_pct / 100.0) if (plant.cannot_extinguish and plant.enabled) else 0.0
 
         # If sensors clearly show a cold/extinguished boiler with no active demand -> 0 power
         boiler_cold = (
@@ -1448,7 +1429,15 @@ class HeatPlantManager:
             return power_kw, delta_kwh
         if on_entity:
             on_state = self.hass.states.get(on_entity)
-            is_on = on_state is not None and str(on_state.state).lower() in ("on", "heat", "heating", "electric", "eco", "performance", "high_demand")
+            is_on = on_state is not None and str(on_state.state).lower() in (
+                "on",
+                "heat",
+                "heating",
+                "electric",
+                "eco",
+                "performance",
+                "high_demand",
+            )
             power_kw = nominal_kw if is_on else 0.0
             delta_kwh = power_kw * dt_hours
         return power_kw, delta_kwh
@@ -1548,7 +1537,12 @@ class HeatPlantManager:
 
         # 4. Feeder work/pause duty cycle (e.g. controller reports 12.0s / 960.0s)
         feeder_duty_pct: float | None = None
-        if feeder_work_s is not None and feeder_pause_s is not None and feeder_work_s > 0 and (feeder_work_s + feeder_pause_s) > 0:
+        if (
+            feeder_work_s is not None
+            and feeder_pause_s is not None
+            and feeder_work_s > 0
+            and (feeder_work_s + feeder_pause_s) > 0
+        ):
             feeder_duty_pct = round((feeder_work_s / (feeder_work_s + feeder_pause_s)) * 100.0, 2)
 
         # 5. Real dynamic efficiency via Siegert stack loss from flue gas temperature
@@ -1566,13 +1560,7 @@ class HeatPlantManager:
         # Ignore small sensor drift when the boiler is cold (< 28 °C) and not actively heating.
         boiler_cold_idle = not is_running and supply_temp is not None and supply_temp < 28.0
         hydraulic_kw: float | None = None
-        if (
-            not boiler_cold_idle
-            and delta_t is not None
-            and delta_t > 0
-            and flow_l_min is not None
-            and flow_l_min > 0
-        ):
+        if not boiler_cold_idle and delta_t is not None and delta_t > 0 and flow_l_min is not None and flow_l_min > 0:
             if ch_pump_on or not plant.ch_pump_entity:
                 hydraulic_kw = WATER_KW_PER_LPM_K * flow_l_min * delta_t
 
@@ -1606,11 +1594,7 @@ class HeatPlantManager:
             current_input_kw = burn_rate_per_h * chem_kwh_per_kg
             current_thermal_kw = current_input_kw * eff
             calc_method = "daily_fuel_sensor"
-        elif (
-            feeder_duty_pct is not None
-            and plant.fuel_type in SOLID_FUEL_TYPES
-            and chem_kwh_per_kg > 0
-        ):
+        elif feeder_duty_pct is not None and plant.fuel_type in SOLID_FUEL_TYPES and chem_kwh_per_kg > 0:
             burn_rate_per_h = plant.feeder_kg_per_hour * (feeder_duty_pct / 100.0) * cal_factor
             current_input_kw = burn_rate_per_h * chem_kwh_per_kg
             current_thermal_kw = current_input_kw * eff
@@ -1662,16 +1646,12 @@ class HeatPlantManager:
         elif plant.fuel_type == FUEL_TYPE_GAS:
             fuel_unit = "m³"
             burn_rate_per_h = (
-                current_input_kw / plant.calorific_value_kwh_m3
-                if plant.calorific_value_kwh_m3 > 0
-                else 0.0
+                current_input_kw / plant.calorific_value_kwh_m3 if plant.calorific_value_kwh_m3 > 0 else 0.0
             )
             price_per_unit = plant.fuel_price
         elif plant.fuel_type == FUEL_TYPE_OIL:
             fuel_unit = "l"
-            burn_rate_per_h = (
-                current_input_kw / plant.calorific_value_kwh_l if plant.calorific_value_kwh_l > 0 else 0.0
-            )
+            burn_rate_per_h = current_input_kw / plant.calorific_value_kwh_l if plant.calorific_value_kwh_l > 0 else 0.0
             price_per_unit = plant.fuel_price
         else:
             fuel_unit = "kWh"
@@ -1724,11 +1704,7 @@ class HeatPlantManager:
                 st.runtime_hours_today += dt_hours
                 st.runtime_hours_total += dt_hours
 
-            d_in_kwh = (
-                sensor_energy_delta_kwh
-                if sensor_energy_delta_kwh is not None
-                else current_input_kw * dt_hours
-            )
+            d_in_kwh = sensor_energy_delta_kwh if sensor_energy_delta_kwh is not None else current_input_kw * dt_hours
             d_th_kwh = (
                 d_in_kwh * (cop if plant.plant_type == PLANT_TYPE_HEAT_PUMP else eff)
                 if sensor_energy_delta_kwh is not None
@@ -1943,15 +1919,9 @@ class HeatPlantManager:
         )
         estimated_ash_kg = ash_burned_kg * (plant.ash_content_pct / 100.0)
         days_since_ash = (now - st.last_ash_clean_ts) / 86400.0 if st.last_ash_clean_ts else 0.0
-        ash_kg_pct = (
-            (ash_burned_kg / plant.ash_clean_interval_kg) * 100.0
-            if plant.ash_clean_interval_kg > 0
-            else 0.0
-        )
+        ash_kg_pct = (ash_burned_kg / plant.ash_clean_interval_kg) * 100.0 if plant.ash_clean_interval_kg > 0 else 0.0
         ash_days_pct = (
-            (days_since_ash / plant.ash_clean_interval_days) * 100.0
-            if plant.ash_clean_interval_days > 0
-            else 0.0
+            (days_since_ash / plant.ash_clean_interval_days) * 100.0 if plant.ash_clean_interval_days > 0 else 0.0
         )
         ash_fill_pct = min(150.0, max(ash_kg_pct, ash_days_pct))
 
@@ -1982,10 +1952,7 @@ class HeatPlantManager:
             or (plant.ash_clean_interval_days > 0 and days_since_ash >= plant.ash_clean_interval_days)
         )
         chimney_clean_needed = bool(
-            (
-                plant.chimney_clean_interval_kg > 0
-                and st.fuel_since_chimney_clean_kg >= plant.chimney_clean_interval_kg
-            )
+            (plant.chimney_clean_interval_kg > 0 and st.fuel_since_chimney_clean_kg >= plant.chimney_clean_interval_kg)
             or (plant.chimney_clean_interval_days > 0 and days_since_chimney >= plant.chimney_clean_interval_days)
         )
 
@@ -2173,9 +2140,7 @@ class HeatPlantManager:
                 flow_l_min = plant.flow_rate_l_min
 
             delta_t = (
-                round(supply_temp - return_temp, 1)
-                if supply_temp is not None and return_temp is not None
-                else None
+                round(supply_temp - return_temp, 1) if supply_temp is not None and return_temp is not None else None
             )
 
             # Track whether solid-fuel boiler was warm (for fire-out detection)
@@ -2194,8 +2159,7 @@ class HeatPlantManager:
                     for aid in suppressed_rooms
                     if aid in plant.assigned_rooms
                     or any(
-                        d.get("entity_id") in plant.assigned_devices
-                        for d in (rooms.get(aid) or {}).get("devices", [])
+                        d.get("entity_id") in plant.assigned_devices for d in (rooms.get(aid) or {}).get("devices", [])
                     )
                 }
             )
@@ -2251,9 +2215,7 @@ class HeatPlantManager:
 
             # Overheat protection:
             overheat_protect = (
-                supply_temp is not None
-                and plant.ch_pump_overrun_temp > 0
-                and supply_temp >= plant.ch_pump_overrun_temp
+                supply_temp is not None and plant.ch_pump_overrun_temp > 0 and supply_temp >= plant.ch_pump_overrun_temp
             )
             # UFH overheat triggers only when a dedicated post-mixer UFH supply sensor is configured and exceeds max
             ufh_overheat_protect = bool(
@@ -2264,9 +2226,7 @@ class HeatPlantManager:
             )
             # Feeder burn-back alarm (cofnięcie żaru do podajnika!)
             feeder_overheat = bool(
-                feeder_temp is not None
-                and plant.feeder_max_temp > 0
-                and feeder_temp >= plant.feeder_max_temp
+                feeder_temp is not None and plant.feeder_max_temp > 0 and feeder_temp >= plant.feeder_max_temp
             )
             feeder_warm_warning = bool(
                 feeder_temp is not None
@@ -2276,9 +2236,7 @@ class HeatPlantManager:
             )
             # High flue gas temp warning
             flue_high_warning = bool(
-                flue_temp is not None
-                and plant.flue_max_temp > 0
-                and flue_temp >= plant.flue_max_temp
+                flue_temp is not None and plant.flue_max_temp > 0 and flue_temp >= plant.flue_max_temp
             )
             # Fire-out / low boiler temperature alert for solid-fuel boilers
             fire_out_warning = bool(
@@ -2297,9 +2255,7 @@ class HeatPlantManager:
                 or plant.ch_pump_min_supply_temp <= 0
                 or supply_temp >= plant.ch_pump_min_supply_temp
             )
-            ch_pump_wanted = overheat_protect or (
-                plant.enabled and heating_demand and supply_warm_for_ch
-            )
+            ch_pump_wanted = overheat_protect or (plant.enabled and heating_demand and supply_warm_for_ch)
 
             # Underfloor heating receiver circuit pump logic
             supply_warm_for_ufh = (
@@ -2317,9 +2273,7 @@ class HeatPlantManager:
 
             # CWU pump logic
             supply_warm_for_dhw = (
-                supply_temp is None
-                or dhw_temp is None
-                or supply_temp >= dhw_temp + plant.dhw_min_supply_delta
+                supply_temp is None or dhw_temp is None or supply_temp >= dhw_temp + plant.dhw_min_supply_delta
             )
             dhw_overheat_dump = overheat_protect and (dhw_temp is None or dhw_temp < 70.0)
             dhw_pump_wanted = (plant.enabled and dhw_demand and supply_warm_for_dhw) or dhw_overheat_dump
@@ -2341,7 +2295,9 @@ class HeatPlantManager:
                 and (heating_demand or ch_pump_wanted)
             )
 
-            source_wanted = plant.enabled and (heating_demand or dhw_demand) and not overheat_protect and not feeder_overheat
+            source_wanted = (
+                plant.enabled and (heating_demand or dhw_demand) and not overheat_protect and not feeder_overheat
+            )
 
             if climate_active and plant.enabled:
                 await self._async_control_source(
@@ -2374,9 +2330,7 @@ class HeatPlantManager:
                 else bool(dhw_pump_wanted and plant.dhw_pump_entity)
             )
             dhw_circ_state = (
-                self.hass.states.get(plant.dhw_circulation_pump_entity)
-                if plant.dhw_circulation_pump_entity
-                else None
+                self.hass.states.get(plant.dhw_circulation_pump_entity) if plant.dhw_circulation_pump_entity else None
             )
             dhw_circ_on = bool(dhw_circ_state is not None and dhw_circ_state.state == "on")
 
@@ -2447,7 +2401,11 @@ class HeatPlantManager:
             if (
                 plant.enabled
                 and (source_active or heating_demand)
-                and (supply_temp is None or supply_temp >= plant.ch_pump_min_supply_temp or (flue_temp is not None and flue_temp >= 80.0))
+                and (
+                    supply_temp is None
+                    or supply_temp >= plant.ch_pump_min_supply_temp
+                    or (flue_temp is not None and flue_temp >= 80.0)
+                )
             ):
                 for aid in demanding_rooms:
                     covered_rooms_by_higher_priority.setdefault(aid, pid)

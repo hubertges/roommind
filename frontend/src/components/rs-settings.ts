@@ -25,9 +25,11 @@ import { fireSaveStatus } from "../utils/events";
 import { VACATION_SENTINEL } from "../utils/constants";
 import { formatMinutes, formatNumber, formatPercent } from "../utils/format";
 import { learningRoomIds } from "../utils/learning";
-import { formatTempLocale, tempUnit, toDisplayDelta } from "../utils/temperature";
+import { moldDeltaText } from "../utils/mold";
+import { formatTempLocale, tempUnit } from "../utils/temperature";
 import { describePriceStatus } from "../utils/price-status";
 import { fanModeLabel, type FanModeOption } from "../utils/device-utils";
+import { formatTimeOfDay, timeLocale } from "../utils/time-format";
 import { tokens, alertStyles } from "../styles/tokens";
 import {
   SETTINGS_GROUPS,
@@ -94,6 +96,7 @@ const SETTINGS: [keyof GlobalSettings, SettingSync][] = [
   ["climate_control_active", plain("climateControlActive", true)],
   ["learning_disabled_rooms", plain("learningDisabledRooms", [])],
   ["outdoor_temp_sensor", plain("outdoorTempSensor", "")],
+  ["flow_temp_sensor", plain("flowTempSensor", "")],
   ["price_entity", plain("priceEntity", "")],
   ["outdoor_humidity_sensor", plain("outdoorHumiditySensor", "")],
   ["outdoor_cooling_min", plain("outdoorCoolingMin", 16)],
@@ -135,6 +138,7 @@ const SETTINGS: [keyof GlobalSettings, SettingSync][] = [
   ],
   ["presence_away_action", plain("presenceAwayAction", "eco")],
   ["presence_clears_override", plain("presenceClearsOverride", false)],
+  ["presence_ends_override", plain("presenceEndsOverride", false)],
   ["schedule_off_action", plain("scheduleOffAction", "eco")],
   ["valve_protection_enabled", plain("valveProtectionEnabled", false)],
   ["valve_protection_interval_days", plain("valveProtectionInterval", 7)],
@@ -179,6 +183,7 @@ const SETTINGS: [keyof GlobalSettings, SettingSync][] = [
   ["mold_prevention_enabled", plain("moldPreventionEnabled", false)],
   ["mold_prevention_intensity", plain("moldPreventionIntensity", "medium")],
   ["mold_prevention_notify_enabled", plain("moldPreventionNotify", false)],
+  ["battery_notify_enabled", plain("batteryNotify", false)],
   [
     "mold_prevention_notify_targets",
     {
@@ -216,6 +221,7 @@ export class RsSettings extends LitElement {
   @state() private _climateControlActive = true;
   @state() private _learningDisabledRooms: string[] = [];
   @state() private _outdoorTempSensor = "";
+  @state() private _flowTempSensor = "";
   @state() private _priceEntity = "";
   @state() private _outdoorHumiditySensor = "";
   @state() private _outdoorCoolingMin = 16;
@@ -232,6 +238,7 @@ export class RsSettings extends LitElement {
   @state() private _presencePersons: string[] = [];
   @state() private _presenceAwayAction: PresenceAwayAction = "eco";
   @state() private _presenceClearsOverride = false;
+  @state() private _presenceEndsOverride = false;
   @state() private _scheduleOffAction: "eco" | "off" = "eco";
   @state() private _valveProtectionEnabled = false;
   @state() private _valveProtectionInterval = 7;
@@ -250,6 +257,7 @@ export class RsSettings extends LitElement {
   @state() private _moldPreventionEnabled = false;
   @state() private _moldPreventionIntensity: "light" | "medium" | "strong" = "medium";
   @state() private _moldPreventionNotify = false;
+  @state() private _batteryNotify = false;
   @state() private _heatPlantNotificationsEnabled = true;
   @state() private _heatPlantNotificationCooldown = 180;
   @state() private _compressorGroups: CompressorGroup[] = [];
@@ -444,24 +452,42 @@ export class RsSettings extends LitElement {
     </nav>`;
   }
 
-  private _categoryTitle(id: SettingsCategoryId, fallbackKey: Parameters<typeof localize>[0]): string {
+  private _categoryTitle(
+    id: SettingsCategoryId,
+    fallbackKey: Parameters<typeof localize>[0],
+  ): string {
     const l = this.hass.language;
     if (id === "mold") {
-      return trUi("Nawilżanie, pleśń i osuszanie parownika", "Humidification, mold & evaporator drying");
+      return trUi(
+        "Nawilżanie, pleśń i osuszanie parownika",
+        "Humidification, mold & evaporator drying",
+      );
     }
     if (id === "compressor") {
-      return trUi("Wspólny system (piec, kotłownia, agregat)", "Shared system (boiler, outdoor unit)");
+      return trUi(
+        "Wspólny system (piec, kotłownia, agregat)",
+        "Shared system (boiler, outdoor unit)",
+      );
     }
     return localize(fallbackKey, l);
   }
 
-  private _categoryIntro(id: SettingsCategoryId, fallbackKey: Parameters<typeof localize>[0]): string {
+  private _categoryIntro(
+    id: SettingsCategoryId,
+    fallbackKey: Parameters<typeof localize>[0],
+  ): string {
     const l = this.hass.language;
     if (id === "mold") {
-      return trUi("Globalne ustawienia nawilżania (MPC), ochrony przed pleśnią oraz osuszania parownika klimatyzacji.", "Global humidification (MPC), mold risk protection, and AC evaporator drying settings.");
+      return trUi(
+        "Globalne ustawienia nawilżania (MPC), ochrony przed pleśnią oraz osuszania parownika klimatyzacji.",
+        "Global humidification (MPC), mold risk protection, and AC evaporator drying settings.",
+      );
     }
     if (id === "compressor") {
-      return trUi("Ustawienia pieców i kotłowni (temperatury, tryb, ostrzeżenia) oraz wspólnych grup agregatów i jednostek zewnętrznych.", "Boiler & heat plant settings (temperatures, mode, safety warnings) and shared outdoor unit / compressor groups.");
+      return trUi(
+        "Ustawienia pieców i kotłowni (temperatury, tryb, ostrzeżenia) oraz wspólnych grup agregatów i jednostek zewnętrznych.",
+        "Boiler & heat plant settings (temperatures, mode, safety warnings) and shared outdoor unit / compressor groups.",
+      );
     }
     return localize(fallbackKey, l);
   }
@@ -527,6 +553,7 @@ export class RsSettings extends LitElement {
         return html`<rs-settings-sensors
           .hass=${this.hass}
           .outdoorTempSensor=${this._outdoorTempSensor}
+          .flowTempSensor=${this._flowTempSensor}
           .outdoorHumiditySensor=${this._outdoorHumiditySensor}
           .weatherEntity=${this._weatherEntity}
           .outdoorUnavailableNotify=${this._outdoorUnavailableNotify}
@@ -557,6 +584,7 @@ export class RsSettings extends LitElement {
           .presencePersons=${this._presencePersons}
           .presenceAwayAction=${this._presenceAwayAction}
           .presenceClearsOverride=${this._presenceClearsOverride}
+          .presenceEndsOverride=${this._presenceEndsOverride}
           @setting-changed=${this._onSettingChanged}
         ></rs-settings-presence>`;
       case "vacation":
@@ -624,6 +652,7 @@ export class RsSettings extends LitElement {
           .moldDetectionEnabled=${this._moldDetectionEnabled}
           .moldPreventionEnabled=${this._moldPreventionEnabled}
           .moldPreventionNotify=${this._moldPreventionNotify}
+          .batteryNotify=${this._batteryNotify}
           .heatPlantNotificationsEnabled=${this._heatPlantNotificationsEnabled}
           .heatPlantNotificationCooldown=${this._heatPlantNotificationCooldown}
           @setting-changed=${this._onSettingChanged}
@@ -686,13 +715,11 @@ export class RsSettings extends LitElement {
             until && !isNaN(until.getTime())
               ? localize("settings.summary.vacation_until", l, {
                   temp,
-                  date: new Intl.DateTimeFormat(l, {
+                  date: formatTimeOfDay(until, timeLocale(this.hass), {
                     weekday: "short",
                     day: "numeric",
                     month: "short",
-                    hour: "numeric",
-                    minute: "2-digit",
-                  }).format(until),
+                  }),
                 })
               : localize("settings.summary.vacation_open", l, { temp }),
           on: true,
@@ -798,17 +825,14 @@ export class RsSettings extends LitElement {
           );
         }
         if (this._moldPreventionEnabled) {
-          const k = { light: 1, medium: 2, strong: 3 }[this._moldPreventionIntensity] ?? 2;
           parts.push(
             localize("settings.summary.mold_prevent", l, {
-              delta: `${formatNumber(toDisplayDelta(k, this.hass), this.hass, 0, 1)}\u00a0${tempUnit(this.hass)}`,
+              delta: `${moldDeltaText(this._moldPreventionIntensity, this.hass)}\u00a0${tempUnit(this.hass)}`,
             }),
           );
         }
         if (this._coilDryEnabled) {
-          parts.push(
-            `${trUi("Parownik", "Coil dry")} ${formatMinutes(this._coilDryMinutes, l)}`,
-          );
+          parts.push(`${trUi("Parownik", "Coil dry")} ${formatMinutes(this._coilDryMinutes, l)}`);
         }
         return parts.length ? { text: parts.join(" · "), on: true } : { text: off, on: false };
       }
@@ -825,9 +849,13 @@ export class RsSettings extends LitElement {
         const n = this.heatPlants.length;
         if (!n) return { text: localize("settings.summary.not_set_up", l) };
         return {
-          text: localize(n === 1 ? "settings.summary.heat_plants_one" : "settings.summary.heat_plants", l, {
-            count: count(n),
-          }),
+          text: localize(
+            n === 1 ? "settings.summary.heat_plants_one" : "settings.summary.heat_plants",
+            l,
+            {
+              count: count(n),
+            },
+          ),
           on: true,
         };
       }
@@ -837,7 +865,10 @@ export class RsSettings extends LitElement {
         const parts: string[] = [];
         if (plants > 0) {
           parts.push(
-            trUi(`${count(plants)} ${plants === 1 ? "piec / źródło" : "piece / źródła"}`, `${count(plants)} ${plants === 1 ? "boiler / plant" : "boilers / plants"}`),
+            trUi(
+              `${count(plants)} ${plants === 1 ? "piec / źródło" : "piece / źródła"}`,
+              `${count(plants)} ${plants === 1 ? "boiler / plant" : "boilers / plants"}`,
+            ),
           );
         }
         if (groups > 0) {
@@ -869,10 +900,11 @@ export class RsSettings extends LitElement {
           : { text: off, on: false };
       case "notifications": {
         if (!this._moldNotificationsEnabled) return { text: off, on: false };
-        // Only mold detection and the prevention notice send anything from this page
+        // Only mold detection, the prevention notice and battery warnings send anything from this page
         if (
           !this._moldDetectionEnabled &&
-          !(this._moldPreventionEnabled && this._moldPreventionNotify)
+          !(this._moldPreventionEnabled && this._moldPreventionNotify) &&
+          !this._batteryNotify
         ) {
           return { text: localize("settings.summary.notify_no_source", l), on: false };
         }

@@ -75,8 +75,7 @@ export class RsDashboard extends LitElement {
     }
     const groups = floorGroups(visible, this.hass, this.groupByFloor, this.floorOrder);
     return html`
-      ${this._renderPills(visible)}
-      ${this._renderHumidificationStats(visible)}
+      ${this._renderPills(visible)} ${this._renderHumidificationStats(visible)}
       ${this._renderHeatPlantsStrip()}
       ${groups.map(
         (g) => html`
@@ -264,7 +263,10 @@ export class RsDashboard extends LitElement {
           )
         : 0;
 
-    return html`<section class="hum-stats-card" aria-label=${this._t("Sterowanie nawilżaniem", "Humidification control")}>
+    return html`<section
+      class="hum-stats-card"
+      aria-label=${this._t("Sterowanie nawilżaniem", "Humidification control")}
+    >
       <div class="hum-stats-head">
         <span class="hum-stats-title">
           <ha-icon icon="mdi:air-humidifier"></ha-icon>
@@ -285,7 +287,8 @@ export class RsDashboard extends LitElement {
           ${
             avgRh != null
               ? html`<span class="kpi"
-                  >${this._t("Śr. RH", "Avg RH")}: ${formatPercent(Math.round(avgRh), this.hass)}</span
+                  >${this._t("Śr. RH", "Avg RH")}:
+                  ${formatPercent(Math.round(avgRh), this.hass)}</span
                 >`
               : nothing
           }
@@ -353,7 +356,10 @@ export class RsDashboard extends LitElement {
             ? "overheat"
             : state === "hold"
               ? "hold"
-              : state === "heating" || state === "dhw" || state === "heating_and_dhw" || state === "active"
+              : state === "heating" ||
+                  state === "dhw" ||
+                  state === "heating_and_dhw" ||
+                  state === "active"
                 ? "active"
                 : "";
         const icon =
@@ -364,22 +370,21 @@ export class RsDashboard extends LitElement {
               : plant.plant_type === "gas_boiler"
                 ? "mdi:water-boiler"
                 : "mdi:fire";
-        const stateLabel =
-          !plant.enabled
-            ? this._t("Wyłączony", "Disabled")
-            : state === "overheat_protect"
-              ? this._t("Przegrzanie!", "Overheat!")
-              : state === "hold"
-                ? this._t("Podtrzymanie ognia", "Fire hold")
-                : state === "heating_and_dhw"
-                  ? this._t("C.O. + CWU", "C.O. + DHW")
-                  : state === "heating"
-                    ? this._t("Grzanie C.O.", "Heating")
-                    : state === "dhw"
-                      ? this._t("CWU", "DHW")
-                      : state === "active"
-                        ? this._t("Praca", "Active")
-                        : this._t("Czuwanie", "Standby");
+        const stateLabel = !plant.enabled
+          ? this._t("Wyłączony", "Disabled")
+          : state === "overheat_protect"
+            ? this._t("Przegrzanie!", "Overheat!")
+            : state === "hold"
+              ? this._t("Podtrzymanie ognia", "Fire hold")
+              : state === "heating_and_dhw"
+                ? this._t("C.O. + CWU", "C.O. + DHW")
+                : state === "heating"
+                  ? this._t("Grzanie C.O.", "Heating")
+                  : state === "dhw"
+                    ? this._t("CWU", "DHW")
+                    : state === "active"
+                      ? this._t("Praca", "Active")
+                      : this._t("Czuwanie", "Standby");
         const fuelUnit = live?.fuel_unit ?? "kg";
         const alerts = live?.maintenance_alerts ?? [];
 
@@ -426,7 +431,9 @@ export class RsDashboard extends LitElement {
               live?.blower_pct != null
                 ? html`<span>
                     <ha-icon icon="mdi:fan"></ha-icon>
-                    ${live.blower_mode ? `${live.blower_mode} ` : ""}<b>${formatNumber(live.blower_pct, this.hass, 0)}%</b>
+                    ${live.blower_mode ? `${live.blower_mode} ` : ""}<b
+                      >${formatNumber(live.blower_pct, this.hass, 0)}%</b
+                    >
                   </span>`
                 : nothing
             }
@@ -443,7 +450,8 @@ export class RsDashboard extends LitElement {
               <b>${formatNumber(live?.current_thermal_kw ?? 0, this.hass, 1)} kW</b>
               ${
                 live?.burn_rate_per_24h != null
-                  ? html`· <b>${formatNumber(live.burn_rate_per_24h, this.hass, 1)} ${fuelUnit}/24h</b>`
+                  ? html`·
+                      <b>${formatNumber(live.burn_rate_per_24h, this.hass, 1)} ${fuelUnit}/24h</b>`
                   : nothing
               }
             </span>
@@ -477,37 +485,44 @@ export class RsDashboard extends LitElement {
             alerts.length > 0 || (live?.warnings?.length ?? 0) > 0 || live?.low_return_warning
               ? html`<div class="plant-mini-alerts">
                   ${(live?.warnings ?? []).map(
-                    (w) => html`<span class="plant-alert-badge"
-                      ><ha-icon
-                        icon=${w.severity === "critical" ? "mdi:alert-octagon" : "mdi:alert-outline"}
-                      ></ha-icon
-                      >${w.title}</span
-                    >`,
+                    (w) =>
+                      html`<span class="plant-alert-badge"
+                        ><ha-icon
+                          icon=${w.severity === "critical" ? "mdi:alert-octagon" : "mdi:alert-outline"}
+                        ></ha-icon
+                        >${w.title}</span
+                      >`,
                   )}
-                  ${alerts.includes("refill")
-                    ? html`<span class="plant-alert-badge"
-                        ><ha-icon icon="mdi:fire-alert"></ha-icon>${this._t(
-                          "Dołóż opału!",
-                          "Refill needed!",
-                        )}</span
-                      >`
-                    : nothing}
-                  ${alerts.includes("ash")
-                    ? html`<span class="plant-alert-badge"
-                        ><ha-icon icon="mdi:delete-alert"></ha-icon>${this._t(
-                          "Opróżnij popielnik!",
-                          "Empty ash tray!",
-                        )}</span
-                      >`
-                    : nothing}
-                  ${alerts.includes("chimney")
-                    ? html`<span class="plant-alert-badge"
-                        ><ha-icon icon="mdi:chimney"></ha-icon>${this._t(
-                          "Wyczyść komin!",
-                          "Clean chimney!",
-                        )}</span
-                      >`
-                    : nothing}
+                  ${
+                    alerts.includes("refill")
+                      ? html`<span class="plant-alert-badge"
+                          ><ha-icon icon="mdi:fire-alert"></ha-icon>${this._t(
+                            "Dołóż opału!",
+                            "Refill needed!",
+                          )}</span
+                        >`
+                      : nothing
+                  }
+                  ${
+                    alerts.includes("ash")
+                      ? html`<span class="plant-alert-badge"
+                          ><ha-icon icon="mdi:delete-alert"></ha-icon>${this._t(
+                            "Opróżnij popielnik!",
+                            "Empty ash tray!",
+                          )}</span
+                        >`
+                      : nothing
+                  }
+                  ${
+                    alerts.includes("chimney")
+                      ? html`<span class="plant-alert-badge"
+                          ><ha-icon icon="mdi:chimney"></ha-icon>${this._t(
+                            "Wyczyść komin!",
+                            "Clean chimney!",
+                          )}</span
+                        >`
+                      : nothing
+                  }
                 </div>`
               : nothing
           }

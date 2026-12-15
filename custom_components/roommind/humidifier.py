@@ -123,23 +123,18 @@ class RoomMindRoomHumidifier(CoordinatorEntity, HumidifierEntity):
         return mode
 
     def _override_in_force(self) -> bool:
-        return is_humidity_override_active(self._room()) and not self._live().get(
-            "override_suppressed", False
-        )
+        return is_humidity_override_active(self._room()) and not self._live().get("override_suppressed", False)
 
     @property
     def name(self) -> str:
-        base = self._room().get("display_name") or _get_area_name(
-            self.coordinator.hass, self._area_id
-        )
+        base = self._room().get("display_name") or _get_area_name(self.coordinator.hass, self._area_id)
         return f"{base} Humidity"
 
     @property
     def device_class(self) -> HumidifierDeviceClass:
         room = self._room()
-        if (
-            self._humidity_mode() == HUMIDITY_MODE_DEHUMIDIFY_ONLY
-            or (room.get("dehumidifier_entity") and not room.get("humidifier_entity"))
+        if self._humidity_mode() == HUMIDITY_MODE_DEHUMIDIFY_ONLY or (
+            room.get("dehumidifier_entity") and not room.get("humidifier_entity")
         ):
             return HumidifierDeviceClass.DEHUMIDIFIER
         return HumidifierDeviceClass.HUMIDIFIER
@@ -231,17 +226,13 @@ class RoomMindRoomHumidifier(CoordinatorEntity, HumidifierEntity):
         dehumidify: float | None,
         override_type: str,
     ) -> None:
-        humidify, dehumidify = mask_humidity_override_band(
-            humidify, dehumidify, self._humidity_mode()
-        )
+        humidify, dehumidify = mask_humidity_override_band(humidify, dehumidify, self._humidity_mode())
         await self._store().async_update_room(
             self._area_id,
             {
                 "override_humidify": humidify,
                 "override_dehumidify": dehumidify,
-                "override_humidity_until": override_hold_until(
-                    self.coordinator.hass, self._room()
-                ),
+                "override_humidity_until": override_hold_until(self.coordinator.hass, self._room()),
                 "override_humidity_type": override_type,
             },
         )

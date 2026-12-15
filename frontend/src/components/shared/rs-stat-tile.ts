@@ -18,12 +18,7 @@ export class RsStatTile extends LitElement {
   @property({ type: String }) public info = "";
   @property({ type: Boolean, reflect: true }) public pending = false;
   @property({ type: String, reflect: true }) public tone:
-    | "default"
-    | "heat"
-    | "cool"
-    | "humidify"
-    | "dehumidify"
-    | "ok" = "default";
+    "default" | "heat" | "cool" | "humidify" | "dehumidify" | "ok" = "default";
 
   static styles = [
     tokens,

@@ -9,7 +9,8 @@ import type { HomeAssistant } from "../../types";
 import type { ScheduleKind } from "../../utils/schedule-usage";
 import { localize } from "../../utils/localize";
 import { errorText } from "../../utils/errors";
-import { COVER_TEMPLATES, TEMPLATES, emptyWeek } from "../../utils/schedule-week";
+import { COVER_TEMPLATES, TEMPLATES, emptyWeek, templateRanges } from "../../utils/schedule-week";
+import { timeLocale } from "../../utils/time-format";
 import { createSchedule } from "../../utils/schedule-api";
 import { tokens } from "../../styles/tokens";
 import { inputStyles } from "../../styles/input-styles";
@@ -58,6 +59,9 @@ export class RsScheduleCreate extends LitElement {
             label: `${localize(`schedule_editor.tpl_${t.id}` as "schedule_editor.tpl_split", l)} (${localize(
               `schedule_editor.tpl_${t.id}_sub` as "schedule_editor.tpl_split_sub",
               l,
+              Object.fromEntries(
+                templateRanges(t, timeLocale(this.hass)).map((r, i) => [`r${i + 1}`, r]),
+              ),
             )})`,
           })),
         ]}

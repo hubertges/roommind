@@ -171,7 +171,9 @@ export class RsSettingsCompressor extends RsSettingsBase {
       <div class="settings-section">
         <h3 class="subsection-heading">
           <ha-icon icon="mdi:heat-pump-outline"></ha-icon>
-          <span>${this._t("Grupy wspólnego agregatu / sterowania nadrzędnego", "Shared Outdoor Unit / Compressor Groups")}</span>
+          <span
+            >${this._t("Grupy wspólnego agregatu / sterowania nadrzędnego", "Shared Outdoor Unit / Compressor Groups")}</span
+          >
         </h3>
         ${groups.map((group, idx) => this._renderGroupRow(group, idx))}
         <rs-list-row
@@ -286,7 +288,9 @@ export class RsSettingsCompressor extends RsSettingsBase {
         </section>
 
         <section class="group">
-          <h3 class="group-title">${this._t("Ostrzeżenia i powiadomienia pieca", "Boiler Warnings & Alerts")}</h3>
+          <h3 class="group-title">
+            ${this._t("Ostrzeżenia i powiadomienia pieca", "Boiler Warnings & Alerts")}
+          </h3>
           <rs-list-row
             switch
             wrap
@@ -315,7 +319,10 @@ export class RsSettingsCompressor extends RsSettingsBase {
           })}
           ${numberRow({
             hass: this.hass,
-            label: this._t("Ostrzeżenie strat przesyłu na rurach", "Pipe distribution loss warning"),
+            label: this._t(
+              "Ostrzeżenie strat przesyłu na rurach",
+              "Pipe distribution loss warning",
+            ),
             unit: "%",
             min: 5,
             max: 60,
@@ -745,7 +752,11 @@ export class RsSettingsCompressor extends RsSettingsBase {
 
   private _memberFilter = (entity: { entity_id: string }): boolean => {
     const id = entity.entity_id;
-    if (id.substring(id.indexOf(".") + 1).startsWith("roommind_")) return false;
+    const platform = this.hass.entities?.[id]?.platform;
+    if (
+      platform ? platform === "roommind" : id.substring(id.indexOf(".") + 1).startsWith("roommind_")
+    )
+      return false;
     for (const g of this.compressorGroups) {
       if (g.members.includes(id)) return false;
       if (g.master_entity === id) return false;
@@ -755,7 +766,11 @@ export class RsSettingsCompressor extends RsSettingsBase {
 
   private _masterFilter = (entity: { entity_id: string }): boolean => {
     const id = entity.entity_id;
-    if (id.substring(id.indexOf(".") + 1).startsWith("roommind_")) return false;
+    const platform = this.hass.entities?.[id]?.platform;
+    if (
+      platform ? platform === "roommind" : id.substring(id.indexOf(".") + 1).startsWith("roommind_")
+    )
+      return false;
     for (const g of this.compressorGroups) {
       if (g.members.includes(id)) return false;
       if (g.master_entity === id) return false;

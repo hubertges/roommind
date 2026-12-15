@@ -233,9 +233,7 @@ export class RsAnalyticsHeatPlants extends LitElement {
                 <ha-icon icon="mdi:cash"></ha-icon>
                 ${this._t("Koszt opału (dziś)", "Fuel cost (today)")}
               </div>
-              <div class="tile-val">
-                ${formatNumber(totalCostToday, this.hass, 2)} ${currency}
-              </div>
+              <div class="tile-val">${formatNumber(totalCostToday, this.hass, 2)} ${currency}</div>
               <div class="tile-sub">
                 ${this._t("Łącznie", "Total")}: ${formatNumber(totalCostAll, this.hass, 2)}
                 ${currency}
@@ -293,8 +291,7 @@ export class RsAnalyticsHeatPlants extends LitElement {
             })}
           </div>
 
-          ${this._renderWarningsBanner(live)}
-          ${this._renderSelectedSensors(selected, live)}
+          ${this._renderWarningsBanner(live)} ${this._renderSelectedSensors(selected, live)}
           ${this._renderDistributionLossSection(selected, live)}
           ${this._renderMaintenanceSection(selected, live)}
           ${this._renderPeriodStats(selected, history)}
@@ -350,8 +347,7 @@ export class RsAnalyticsHeatPlants extends LitElement {
     }> = [];
 
     if (live?.supply_temp != null || plant.supply_temp_sensor) {
-      const targetTemp =
-        live?.state === "hold" ? plant.idle_supply_temp : plant.target_supply_temp;
+      const targetTemp = live?.state === "hold" ? plant.idle_supply_temp : plant.target_supply_temp;
       const targetStr =
         targetTemp > 0 ? ` / ${formatTempLocale(targetTemp, this.hass, 0, 1)}${unit}` : "";
       cells.push({
@@ -531,10 +527,7 @@ export class RsAnalyticsHeatPlants extends LitElement {
     `;
   }
 
-  private _renderDistributionLossSection(
-    plant: HeatPlantConfig,
-    live: HeatPlantLive | undefined,
-  ) {
+  private _renderDistributionLossSection(plant: HeatPlantConfig, live: HeatPlantLive | undefined) {
     const readings = live?.radiator_readings ?? [];
     const configured = plant.radiator_sensors ?? [];
     const unit = tempUnit(this.hass);
@@ -611,7 +604,9 @@ export class RsAnalyticsHeatPlants extends LitElement {
               }
               ${
                 live?.distribution_loss_kw != null
-                  ? html`<small>(${formatNumber(live.distribution_loss_kw, this.hass, 2)} kW)</small>`
+                  ? html`<small
+                      >(${formatNumber(live.distribution_loss_kw, this.hass, 2)} kW)</small
+                    >`
                   : nothing
               }
             </span>
@@ -621,8 +616,9 @@ export class RsAnalyticsHeatPlants extends LitElement {
             <span class="dm-val">
               ${formatNumber(live?.distribution_loss_kwh_today ?? 0, this.hass, 2)} kWh
               <small>
-                (${formatNumber(live?.distribution_loss_fuel_kg_today ?? 0, this.hass, 2)} ${fuelUnit}
-                · ${formatNumber(live?.distribution_loss_cost_today ?? 0, this.hass, 2)} ${currency})
+                (${formatNumber(live?.distribution_loss_fuel_kg_today ?? 0, this.hass, 2)}
+                ${fuelUnit} · ${formatNumber(live?.distribution_loss_cost_today ?? 0, this.hass, 2)}
+                ${currency})
               </small>
             </span>
           </div>
@@ -655,7 +651,10 @@ export class RsAnalyticsHeatPlants extends LitElement {
                     <tbody>
                       ${readings.map(
                         (r) => html`
-                          <tr @click=${() => openEntityInfo(this, r.entity_id)} class="clickable-row">
+                          <tr
+                            @click=${() => openEntityInfo(this, r.entity_id)}
+                            class="clickable-row"
+                          >
                             <td><strong>${r.name}</strong></td>
                             <td>
                               ${
@@ -671,7 +670,9 @@ export class RsAnalyticsHeatPlants extends LitElement {
                                   : "—"
                               }
                             </td>
-                            <td class=${(r.loss_pct ?? 0) >= (plant.distribution_loss_alert_pct ?? 20) ? "cell-warn" : ""}>
+                            <td
+                              class=${(r.loss_pct ?? 0) >= (plant.distribution_loss_alert_pct ?? 20) ? "cell-warn" : ""}
+                            >
                               ${
                                 r.loss_pct != null
                                   ? `${formatNumber(r.loss_pct, this.hass, 1)}%`
@@ -752,7 +753,9 @@ export class RsAnalyticsHeatPlants extends LitElement {
         <div class="maint-card ${live?.refill_needed ? "warn" : ""}">
           <div class="maint-head">
             <ha-icon icon="mdi:silo"></ha-icon>
-            <span>${this._t("Stan zasobnika (auto-wyliczany)", "Hopper level (auto-calculated)")}</span>
+            <span
+              >${this._t("Stan zasobnika (auto-wyliczany)", "Hopper level (auto-calculated)")}</span
+            >
             ${
               live?.refill_needed
                 ? html`<span class="maint-badge">${this._t("NISKI POZIOM!", "LOW!")}</span>`
@@ -788,7 +791,9 @@ export class RsAnalyticsHeatPlants extends LitElement {
         <div class="maint-card ${live?.ash_clean_needed ? "warn" : ""}">
           <div class="maint-head">
             <ha-icon icon="mdi:delete-sweep"></ha-icon>
-            <span>${this._t("Zbierający się popiół (ciągły)", "Ash accumulation (continuous)")}</span>
+            <span
+              >${this._t("Zbierający się popiół (ciągły)", "Ash accumulation (continuous)")}</span
+            >
             ${
               live?.ash_clean_needed
                 ? html`<span class="maint-badge">${this._t("PEŁNY!", "FULL!")}</span>`

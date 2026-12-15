@@ -316,9 +316,7 @@ class HumidityEkfTrainingManager:
             new_dt = old_dt + dt_minutes
             if new_dt > 0:
                 old_pf = self._accumulated_pf.get(area_id, 1.0)
-                self._accumulated_pf[area_id] = (
-                    old_pf * old_dt + ekf_pf * dt_minutes
-                ) / new_dt
+                self._accumulated_pf[area_id] = (old_pf * old_dt + ekf_pf * dt_minutes) / new_dt
             self._accumulated_dt[area_id] = new_dt
             self._accumulated_mode[area_id] = ekf_mode
 

@@ -64,11 +64,7 @@ def humidity_regulated(room: dict) -> bool:
         and room.get("override_dehumidify") is None
     ):
         has_limit = False
-    return (
-        bool(room.get("humidity_sensor"))
-        and not room.get("is_outdoor", False)
-        and has_limit
-    )
+    return bool(room.get("humidity_sensor")) and not room.get("is_outdoor", False) and has_limit
 
 
 def next_humidity_level(previous: str | None, value: float | None, low: float | None, high: float | None) -> str | None:
@@ -166,6 +162,10 @@ class HumidityTracker:
         )
         self._venting[area_id] = dries
         return dries
+
+    def is_venting(self, area_id: str) -> bool:
+        """The room wanted its ventilation for humidity in the last cycle (this run, not before a restart)."""
+        return self._venting.get(area_id, False)
 
     def stop_venting(self, area_id: str) -> None:
         self._venting.pop(area_id, None)

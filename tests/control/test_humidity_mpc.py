@@ -275,10 +275,7 @@ async def test_coordinator_sends_set_humidity_to_humidifier_entity(hass, mock_co
     assert rs["humidifier_active"] is True
     assert rs["humidity_action"] == MODE_HUMIDIFYING
     assert rs["humidifier_setpoint"] == 47
-    assert any(
-        d == "humidifier" and s == "set_humidity" and payload.get("humidity") == 47
-        for d, s, payload in calls
-    )
+    assert any(d == "humidifier" and s == "set_humidity" and payload.get("humidity") == 47 for d, s, payload in calls)
 
 
 @pytest.mark.asyncio

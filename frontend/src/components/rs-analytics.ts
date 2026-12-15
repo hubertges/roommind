@@ -19,11 +19,11 @@ import { localize } from "../utils/localize";
 import { boostHoursLeft } from "../utils/learning";
 import {
   QUICK_RANGE_DAYS,
-  haTimeZone,
   isoDateInZone,
   quickRange,
   startOfDayInZone,
 } from "../utils/analytics-time";
+import { haTimeZone } from "../utils/time-format";
 import { tokens } from "../styles/tokens";
 import "./analytics/rs-analytics-toolbar";
 import "./analytics/rs-analytics-summary";
@@ -37,15 +37,13 @@ import { tr } from "../utils/i18n";
 /** What a room can show: the summary, rhythm, chart and model cards use the same flags. */
 function roomFlags(room: RoomConfig | undefined) {
   const canHumidify = Boolean(
-    room?.humidifier_entity ||
-      room?.humidity_min != null ||
-      room?.comfort_humidify != null,
+    room?.humidifier_entity || room?.humidity_min != null || room?.comfort_humidify != null,
   );
   const canDehumidify = Boolean(
     room?.dehumidifier_entity ||
-      room?.humidity_max != null ||
-      room?.comfort_dehumidify != null ||
-      (room?.ac_dry_enabled !== false && (room?.devices ?? []).some((d) => d.type === "ac")),
+    room?.humidity_max != null ||
+    room?.comfort_dehumidify != null ||
+    (room?.ac_dry_enabled !== false && (room?.devices ?? []).some((d) => d.type === "ac")),
   );
   return {
     canHeat: room?.climate_mode !== "cool_only",
@@ -56,12 +54,12 @@ function roomFlags(room: RoomConfig | undefined) {
     canDehumidify,
     hasHumidityControl: Boolean(
       room?.humidifier_entity ||
-        room?.dehumidifier_entity ||
-        room?.humidity_min != null ||
-        room?.humidity_max != null ||
-        room?.comfort_humidify != null ||
-        room?.comfort_dehumidify != null ||
-        (room?.humidity_schedules?.length ?? 0) > 0,
+      room?.dehumidifier_entity ||
+      room?.humidity_min != null ||
+      room?.humidity_max != null ||
+      room?.comfort_humidify != null ||
+      room?.comfort_dehumidify != null ||
+      (room?.humidity_schedules?.length ?? 0) > 0,
     ),
     // The price only matters where it moves something
     followsPrice:
@@ -160,7 +158,12 @@ export class RsAnalytics extends LitElement {
     }
     const rangeChanged = changedProps.has("_rangeStart") || changedProps.has("_rangeEnd");
     if (this._section === "rooms") {
-      if (autoSelected || changedProps.has("_selectedRoom") || changedProps.has("_section") || rangeChanged) {
+      if (
+        autoSelected ||
+        changedProps.has("_selectedRoom") ||
+        changedProps.has("_section") ||
+        rangeChanged
+      ) {
         if (this._selectedRoom) {
           this._fetchData();
         }

@@ -113,7 +113,12 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
   {
     label: "settings.group.protection",
     categories: [
-      { id: "mold", icon: "mdi:water-percent-alert", title: "mold.title", intro: "settings.intro.mold" },
+      {
+        id: "mold",
+        icon: "mdi:water-percent-alert",
+        title: "mold.title",
+        intro: "settings.intro.mold",
+      },
       {
         id: "valve",
         icon: "mdi:shield-refresh",

@@ -94,26 +94,27 @@ export class RsTargetTemps extends LitElement {
       min: number,
       max: number,
       cb: (v: number) => void,
-    ) => html`<div class="temp-row ${kind === "humidify" ? "cool" : "heat"}">
-      <span>
-        <ha-icon
-          icon=${kind === "humidify" ? "mdi:air-humidifier" : "mdi:water-minus"}
-          aria-hidden="true"
-        ></ha-icon>
-        ${label}
-      </span>
-      <rs-stepper
-        .editable=${true}
-        unit="%"
-        .language=${l}
-        .label=${`${title}, ${label}`}
-        .value=${value}
-        .min=${min}
-        .max=${max}
-        .step=${1}
-        @value-changed=${(e: CustomEvent<{ value: number }>) => cb(e.detail.value)}
-      ></rs-stepper>
-    </div>`;
+    ) =>
+      html`<div class="temp-row ${kind === "humidify" ? "cool" : "heat"}">
+        <span>
+          <ha-icon
+            icon=${kind === "humidify" ? "mdi:air-humidifier" : "mdi:water-minus"}
+            aria-hidden="true"
+          ></ha-icon>
+          ${label}
+        </span>
+        <rs-stepper
+          .editable=${true}
+          unit="%"
+          .language=${l}
+          .label=${`${title}, ${label}`}
+          .value=${value}
+          .min=${min}
+          .max=${max}
+          .step=${1}
+          @value-changed=${(e: CustomEvent<{ value: number }>) => cb(e.detail.value)}
+        ></rs-stepper>
+      </div>`;
 
     const cHumVal = this.comfortHumidify ?? DEFAULT_HUMIDITY_MIN;
     const cDehumVal = this.comfortDehumidify ?? DEFAULT_HUMIDITY_MAX;

@@ -457,4 +457,3 @@ def test_humidification_and_dehumidification_period_stats():
     assert stats["dehumidifying_starts"] == 1
     assert stats["humidity_comfort"] is not None
     assert stats["humidity_comfort"]["within_pct"] > 0
-

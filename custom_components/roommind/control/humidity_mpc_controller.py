@@ -79,9 +79,7 @@ def is_humidity_mpc_active(
     if est._n_idle < MIN_IDLE_UPDATES:
         return False
 
-    req_humidify, req_dehumidify = (
-        room_sides if room_sides is not None else (can_humidify, can_dehumidify)
-    )
+    req_humidify, req_dehumidify = room_sides if room_sides is not None else (can_humidify, can_dehumidify)
     if req_humidify and est._n_humidifying < MIN_ACTIVE_UPDATES:
         return False
     if req_dehumidify and est._n_dehumidifying < MIN_ACTIVE_UPDATES:
@@ -117,9 +115,7 @@ def get_can_humidify_dehumidify(
         can_humidify = has_humidifier
         can_dehumidify = has_dehumidifier or has_ac_dry or vent_can_dry
     else:
-        can_humidify = (
-            humidity_mode != HUMIDITY_MODE_DEHUMIDIFY_ONLY and has_humidifier
-        )
+        can_humidify = humidity_mode != HUMIDITY_MODE_DEHUMIDIFY_ONLY and has_humidifier
         can_dehumidify = humidity_mode != HUMIDITY_MODE_HUMIDIFY_ONLY and (
             has_dehumidifier or has_ac_dry or vent_can_dry
         )
@@ -294,9 +290,7 @@ class HumidityMPCController:
                 )
         return series
 
-    def _build_target_series(
-        self, n_blocks: int, dt_minutes: float
-    ) -> list[TargetHumidities]:
+    def _build_target_series(self, n_blocks: int, dt_minutes: float) -> list[TargetHumidities]:
         """Build target humidity series over the horizon."""
         if self.target_resolver is None:
             return [self.targets] * n_blocks
@@ -480,9 +474,7 @@ class HumidityMPCController:
             sp_mode = self.room_config.get("dehumidifier_setpoint_mode", "proportional")
             if not self.has_external_sensor:
                 sp_mode = "direct"
-            sp_offset = float(
-                self.room_config.get("dehumidifier_setpoint_offset", 0.0) or 0.0
-            )
+            sp_offset = float(self.room_config.get("dehumidifier_setpoint_offset", 0.0) or 0.0)
             dehum_sp = compute_dehumidifier_target_setpoint(
                 mode=mode,
                 power_fraction=power_fraction if mode == MODE_DEHUMIDIFYING else 0.0,

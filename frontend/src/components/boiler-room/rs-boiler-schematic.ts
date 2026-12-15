@@ -772,7 +772,29 @@ export class RsBoilerSchematic extends LitElement {
     return this._dur(this._pct(this._circEntity(c, "pump")), fallback);
   }
 
+  /**
+   * No entity assigned anywhere yet: the drawing runs as a working boiler room (burning, pumps on,
+   * typical temperatures), assuming the user will assign the entities. The first entity switches
+   * the whole drawing to real data.
+   */
+  private get _demo(): boolean {
+    const s = this._s;
+    const p = this._p as unknown as Record<string, unknown>;
+    if (Object.values(s.bindings).some(Boolean)) return false;
+    if (s.circuits.some((c) => Object.values(c.entities ?? {}).some(Boolean))) return false;
+    for (const f of Object.values(PLANT_FIELD)) if (f && p[f]) return false;
+    for (const f of [
+      "source_entity",
+      "energy_sensor",
+      "fuel_consumption_sensor",
+      "hopper_level_sensor",
+    ])
+      if (p[f]) return false;
+    return true;
+  }
+
   private _circFlow(c: SchematicCircuit, systemFlow: boolean): boolean {
+    if (this._demo) return true;
     const id = this._circEntity(c, "pump");
     const v = this._on(id);
     if (v != null) return v;
@@ -783,6 +805,7 @@ export class RsBoilerSchematic extends LitElement {
   }
 
   private _computeLive(s: Schematic): Live {
+    if (this._demo) return this._demoLive(s);
     const l = this.live;
     const num = (k: ElementKey, fb: number | null | undefined) =>
       this._num(this._entity(k)) ?? fb ?? null;
@@ -849,6 +872,56 @@ export class RsBoilerSchematic extends LitElement {
         flue: num("flue", l?.flue_temp),
         blowerPct,
       }),
+    };
+  }
+
+  /** Typical values of a running boiler room, for the drawing before any entity is assigned. */
+  private _demoLive(s: Schematic): Live {
+    const lowTemp = s.body === "heat_pump";
+    const supply = lowTemp ? 40 : 62;
+    const ret = lowTemp ? 33 : 48;
+    const flame = s.body !== "heat_pump" && s.body !== "electric";
+    const flue = flame ? (s.body === "gas" ? 65 : 140) : null;
+    const tank = s.dhw !== "none" && s.dhw !== "electric_only";
+    return {
+      supply,
+      ret,
+      sysSupply: supply - 4,
+      sysReturn: ret - 3,
+      secSupply: supply - 4,
+      secReturn: ret - 3,
+      dhw: s.dhw === "none" ? null : 50,
+      flue,
+      feeder: s.feeder_side !== "none" ? 30 : null,
+      burning: true,
+      hold: false,
+      power: 60,
+      feederOn: s.feeder_side !== "none",
+      blowerOn: true,
+      blowerPct: 60,
+      hopperPct: s.feeder_side !== "none" ? 70 : null,
+      hopperKg: null,
+      primaryFlow: true,
+      systemFlow: true,
+      secondaryFlow: true,
+      dhwFlow: tank,
+      circFlow: s.dhw_circulation,
+      solarFlow: s.solar !== "none",
+      secondFlow: s.second_source !== "none",
+      boilerPumpOn: true,
+      rpPumpOn: true,
+      sepPumpOn: true,
+      ...this._speedsAndSafety(s, { supply, ret, burning: true, flue, blowerPct: 60 }),
+      // a preview never raises an alarm
+      overheat: false,
+      lowReturn: false,
+      burnback: false,
+      flueHigh: false,
+      fireOut: false,
+      ufhOverheat: false,
+      frost: false,
+      defrost: false,
+      compressorPct: s.body === "heat_pump" ? 60 : null,
     };
   }
 
@@ -4116,6 +4189,24 @@ export class RsBoilerSchematic extends LitElement {
           }
         </div>
         ${
+          !collapsed && !this._editing && this._demo
+            ? html`<div class="demo-note">
+                <ha-icon icon="mdi:information-outline"></ha-icon>
+                <span>
+                  <strong>${this._t("Podgląd działania.", "Preview mode.")}</strong>
+                  ${this._t(
+                    "Schemat pokazuje, jak będzie pracować kotłownia, zanim przypiszesz encje. Kliknij „Edytuj schemat”, potem kliknij każdy element (czujnik, pompę, zawór, kocioł) i wybierz jego encję z Home Assistanta. Po przypisaniu pierwszej encji schemat pokazuje prawdziwe dane.",
+                    "The drawing shows how the boiler room will work before you assign entities. Click “Edit schematic”, then click each part (sensor, pump, valve, boiler) and pick its Home Assistant entity. Once the first entity is assigned, the drawing shows real data.",
+                  )}
+                </span>
+                <button class="btn primary" @click=${this._startEdit}>
+                  <ha-icon icon="mdi:pencil-ruler"></ha-icon
+                  >${this._t("Edytuj schemat", "Edit schematic")}
+                </button>
+              </div>`
+            : nothing
+        }
+        ${
           !collapsed && this._warnOpen && warns.length && !this._editing
             ? html`<div class="warn-panel">${this._renderWarnList(warns)}</div>`
             : nothing
@@ -4976,6 +5067,28 @@ export class RsBoilerSchematic extends LitElement {
       .warnchip.critical {
         background: rgba(229, 57, 53, 0.18);
         color: var(--error-color, #db4437);
+      }
+      .demo-note {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 8px 12px 0;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.4;
+        border: 1px solid color-mix(in srgb, var(--primary-color) 50%, transparent);
+        background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+      }
+      .demo-note ha-icon {
+        color: var(--primary-color);
+        flex: none;
+      }
+      .demo-note span {
+        flex: 1;
+      }
+      .demo-note .btn {
+        flex: none;
       }
       .warn-panel {
         padding: 6px 12px;

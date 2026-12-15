@@ -101,8 +101,8 @@ export class RsAnalyticsBoilerModel extends LitElement {
                 ></span>
               </div>
               <div class="points">
-                ${formatNumber(observations, this.hass)} ${this._t("obserwacji", "observations")}
-                · ${m?.n_heating ?? 0} ${this._t("grzania", "heat")} / ${m?.n_cooling ?? 0}
+                ${formatNumber(observations, this.hass)} ${this._t("obserwacji", "observations")} ·
+                ${m?.n_heating ?? 0} ${this._t("grzania", "heat")} / ${m?.n_cooling ?? 0}
                 ${this._t("stygnięcia", "cool")}
               </div>
               ${
@@ -152,7 +152,10 @@ export class RsAnalyticsBoilerModel extends LitElement {
         state: learnDone ? "done" : dataDone ? "current" : "todo",
       },
       {
-        title: this._t("Predykcja i rekomendacja nastaw (MPC)", "Prediction & setpoint advisory (MPC)"),
+        title: this._t(
+          "Predykcja i rekomendacja nastaw (MPC)",
+          "Prediction & setpoint advisory (MPC)",
+        ),
         sub: this._t(
           "Rekomendacja temperatury zadanej kotła względem pogody, prognoza autonomii zasobnika i wykrywanie strat.",
           "Weather-compensated supply target recommendation, hopper autonomy forecast, and loss diagnostics.",
@@ -231,9 +234,13 @@ export class RsAnalyticsBoilerModel extends LitElement {
     }
 
     const supStr =
-      lv?.supply_temp != null ? `${formatTempLocale(lv.supply_temp, this.hass, 1, 1)} ${unit}` : "—";
+      lv?.supply_temp != null
+        ? `${formatTempLocale(lv.supply_temp, this.hass, 1, 1)} ${unit}`
+        : "—";
     const outStr =
-      this.outdoorTemp != null ? `${formatTempLocale(this.outdoorTemp, this.hass, 1, 1)} ${unit}` : null;
+      this.outdoorTemp != null
+        ? `${formatTempLocale(this.outdoorTemp, this.hass, 1, 1)} ${unit}`
+        : null;
 
     return html`<div class="now">
       <div class="step current reached">
@@ -243,18 +250,20 @@ export class RsAnalyticsBoilerModel extends LitElement {
             ${this._t("Co model kotła widzi teraz", "What the boiler model sees now")}
           </span>
           <small>
-            ${this._t("Kocioł", "Boiler")}: ${supStr}${outStr ? ` · ${this._t("Zewnątrz", "Outdoor")}: ${outStr}` : ""}
-            · ${this._t("Zadana", "Target")}:
+            ${this._t("Kocioł", "Boiler")}:
+            ${supStr}${outStr ? ` · ${this._t("Zewnątrz", "Outdoor")}: ${outStr}` : ""} ·
+            ${this._t("Zadana", "Target")}:
             ${formatTempLocale(this.plant.target_supply_temp, this.hass, 0, 1)} ${unit}
           </small>
         </div>
       </div>
       <dl class="facts">
         ${facts.map(
-          (f) => html`<div class="fact">
-            <dt><ha-icon .icon=${f.icon} aria-hidden="true"></ha-icon>${f.label}</dt>
-            <dd>${f.value}</dd>
-          </div>`,
+          (f) =>
+            html`<div class="fact">
+              <dt><ha-icon .icon=${f.icon} aria-hidden="true"></ha-icon>${f.label}</dt>
+              <dd>${f.value}</dd>
+            </div>`,
         )}
       </dl>
     </div>`;
@@ -268,7 +277,8 @@ export class RsAnalyticsBoilerModel extends LitElement {
     const hasObs = (m?.n_observations ?? 0) >= 3;
     const calMj = m?.calorific_value_mj_kg ?? this.plant.calorific_value_mj_kg;
     const usableKwhKg = m?.usable_kwh_per_kg ?? lv?.usable_kwh_per_kg ?? 0;
-    const realEff = lv?.real_efficiency_pct ?? m?.learned_efficiency_pct ?? this.plant.efficiency_pct;
+    const realEff =
+      lv?.real_efficiency_pct ?? m?.learned_efficiency_pct ?? this.plant.efficiency_pct;
 
     const tiles: BoilerTile[] = [
       {
@@ -293,7 +303,10 @@ export class RsAnalyticsBoilerModel extends LitElement {
                 `strata kominowa ${formatNumber(lv.flue_loss_pct, this.hass, 1)}% (Siegert)`,
                 `flue stack loss ${formatNumber(lv.flue_loss_pct, this.hass, 1)}% (Siegert)`,
               )
-            : this._t(`znamionowa ${this.plant.efficiency_pct}%`, `rated ${this.plant.efficiency_pct}%`),
+            : this._t(
+                `znamionowa ${this.plant.efficiency_pct}%`,
+                `rated ${this.plant.efficiency_pct}%`,
+              ),
         info: this._t(
           "Sprawność wyliczana z temperatury spalin (wzór Siegerta) i temperatury kotłowni.",
           "Combustion efficiency computed from flue gas temperature (Siegert formula) and ambient temperature.",
@@ -406,13 +419,10 @@ export class RsAnalyticsBoilerModel extends LitElement {
         icon: "mdi:bullseye-arrow",
         label: this._t("Błąd prognozy temp. kotła", "Boiler temp forecast MAE"),
         value:
-          m?.temp_mae_c != null
-            ? `±${formatNumber(m.temp_mae_c, this.hass, 2)} ${unit}`
-            : null,
-        sub:
-          m?.learned_delta_t_k
-            ? `ΔT śr. ${formatNumber(m.learned_delta_t_k, this.hass, 1)} K`
-            : undefined,
+          m?.temp_mae_c != null ? `±${formatNumber(m.temp_mae_c, this.hass, 2)} ${unit}` : null,
+        sub: m?.learned_delta_t_k
+          ? `ΔT śr. ${formatNumber(m.learned_delta_t_k, this.hass, 1)} K`
+          : undefined,
         info: this._t(
           "Średni bezwzględny błąd przewidywania temperatury zasilania kotła między cyklami.",
           "Mean absolute error of one-step boiler supply temperature prediction.",
@@ -444,7 +454,9 @@ export class RsAnalyticsBoilerModel extends LitElement {
       <div class="refill-history">
         <div class="refill-title">
           <ha-icon icon="mdi:history"></ha-icon>
-          <span>${this._t("Ostatnie zasypy i autokalibracja spalania", "Recent refills & burn calibration")}</span>
+          <span
+            >${this._t("Ostatnie zasypy i autokalibracja spalania", "Recent refills & burn calibration")}</span
+          >
         </div>
         <div class="refill-list">
           ${recent.map((r) => {

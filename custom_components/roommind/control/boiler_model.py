@@ -232,8 +232,8 @@ class BoilerThermalModel:
                             self.heat_up_rate_c_per_h = rate_c_h
                         else:
                             self.heat_up_rate_c_per_h = (
-                                (1.0 - ema_fast) * self.heat_up_rate_c_per_h + ema_fast * rate_c_h
-                            )
+                                1.0 - ema_fast
+                            ) * self.heat_up_rate_c_per_h + ema_fast * rate_c_h
                         self.n_heat_up += 1
                     # Learn cool-down rate when cooling in hold/idle
                     elif not is_heating and rate_c_h < -0.5 and rate_c_h > -60.0:
@@ -242,8 +242,8 @@ class BoilerThermalModel:
                             self.cool_down_rate_c_per_h = cool_rate
                         else:
                             self.cool_down_rate_c_per_h = (
-                                (1.0 - ema_fast) * self.cool_down_rate_c_per_h + ema_fast * cool_rate
-                            )
+                                1.0 - ema_fast
+                            ) * self.cool_down_rate_c_per_h + ema_fast * cool_rate
                         self.n_cool_down += 1
 
             # Store prediction for next cycle
@@ -263,8 +263,8 @@ class BoilerThermalModel:
                 self.learned_efficiency_pct = real_efficiency_pct
             else:
                 self.learned_efficiency_pct = (
-                    (1.0 - ema_slow) * self.learned_efficiency_pct + ema_slow * real_efficiency_pct
-                )
+                    1.0 - ema_slow
+                ) * self.learned_efficiency_pct + ema_slow * real_efficiency_pct
             self.n_efficiency += 1
 
         # 3. Learned ΔT
@@ -303,12 +303,8 @@ class BoilerThermalModel:
                 self.learned_pipe_loss_pct = pipe_loss_pct
                 self.learned_pipe_drop_k = pipe_drop_k
             else:
-                self.learned_pipe_loss_pct = (
-                    (1.0 - ema_slow) * self.learned_pipe_loss_pct + ema_slow * pipe_loss_pct
-                )
-                self.learned_pipe_drop_k = (
-                    (1.0 - ema_slow) * self.learned_pipe_drop_k + ema_slow * pipe_drop_k
-                )
+                self.learned_pipe_loss_pct = (1.0 - ema_slow) * self.learned_pipe_loss_pct + ema_slow * pipe_loss_pct
+                self.learned_pipe_drop_k = (1.0 - ema_slow) * self.learned_pipe_drop_k + ema_slow * pipe_drop_k
             self.n_pipe_loss += 1
 
     def record_refill(

@@ -11,8 +11,7 @@ import { customElement, property } from "lit/decorators.js";
 import { RsSettingsBase } from "./rs-settings-base";
 import type { HomeAssistant, RoomConfig } from "../../types";
 import { localize } from "../../utils/localize";
-import { tempUnit, toDisplayDelta } from "../../utils/temperature";
-import { formatNumber } from "../../utils/format";
+import { MOLD_INTENSITIES, moldIntensityLabel } from "../../utils/mold";
 import type { FanModeOption } from "../../utils/device-utils";
 import "../shared/rs-segmented";
 import "../shared/rs-info-icon";
@@ -73,10 +72,10 @@ export class RsSettingsMold extends RsSettingsBase {
         !r.is_outdoor &&
         Boolean(
           r.humidifier_entity ||
-            r.dehumidifier_entity ||
-            r.humidity_min != null ||
-            r.humidity_max != null ||
-            (r.humidity_schedules?.length ?? 0) > 0,
+          r.dehumidifier_entity ||
+          r.humidity_min != null ||
+          r.humidity_max != null ||
+          (r.humidity_schedules?.length ?? 0) > 0,
         ),
     );
 
@@ -85,7 +84,9 @@ export class RsSettingsMold extends RsSettingsBase {
       <div class="settings-section first">
         <h3 class="subsection-heading">
           <ha-icon icon="mdi:water-percent"></ha-icon>
-          <span>${this._t("Nawilżanie i osuszanie (globalne)", "Humidification & Dehumidification")}</span>
+          <span
+            >${this._t("Nawilżanie i osuszanie (globalne)", "Humidification & Dehumidification")}</span
+          >
         </h3>
         <rs-list-row
           switch
@@ -117,7 +118,10 @@ export class RsSettingsMold extends RsSettingsBase {
                 ></rs-list-row>
                 ${numberRow({
                   hass: this.hass,
-                  label: this._t("Domyślna min. wilgotność (nawilżaj poniżej)", "Default min humidity (humidify below)"),
+                  label: this._t(
+                    "Domyślna min. wilgotność (nawilżaj poniżej)",
+                    "Default min humidity (humidify below)",
+                  ),
                   unit: "%",
                   min: 20,
                   max: 70,
@@ -126,7 +130,10 @@ export class RsSettingsMold extends RsSettingsBase {
                 })}
                 ${numberRow({
                   hass: this.hass,
-                  label: this._t("Domyślna maks. wilgotność (osuszaj powyżej)", "Default max humidity (dehumidify above)"),
+                  label: this._t(
+                    "Domyślna maks. wilgotność (osuszaj powyżej)",
+                    "Default max humidity (dehumidify above)",
+                  ),
                   unit: "%",
                   min: 35,
                   max: 85,
@@ -144,7 +151,6 @@ export class RsSettingsMold extends RsSettingsBase {
               `
             : nothing
         }
-
         ${
           humRooms.length > 0
             ? html`<div class="hum-rooms-strip">
@@ -226,12 +232,9 @@ export class RsSettingsMold extends RsSettingsBase {
                     <rs-segmented
                       wrap
                       .label=${localize("mold.intensity", l)}
-                      .options=${(["light", "medium", "strong"] as const).map((v, i) => ({
+                      .options=${MOLD_INTENSITIES.map((v) => ({
                         value: v,
-                        label: localize(`mold.intensity_${v}`, l, {
-                          delta: formatNumber(toDisplayDelta(i + 1, this.hass), this.hass, 0, 1),
-                          unit: tempUnit(this.hass),
-                        }),
+                        label: moldIntensityLabel(v, this.hass, l),
                       }))}
                       .value=${this.moldPreventionIntensity}
                       @value-changed=${(e: CustomEvent<{ value: string }>) => {
@@ -245,7 +248,6 @@ export class RsSettingsMold extends RsSettingsBase {
               `
             : nothing
         }
-
         ${
           this.moldDetectionEnabled || this.moldPreventionEnabled
             ? html`

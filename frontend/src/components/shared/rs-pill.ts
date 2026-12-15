@@ -32,13 +32,21 @@ export class RsPill extends LitElement {
       }
       :host([tone="humidify"]) {
         --pill-icon: var(--rs-humidify);
-        --pill-bg: color-mix(in srgb, var(--rs-humidify) 14%, var(--card-background-color, var(--primary-background-color)));
+        --pill-bg: color-mix(
+          in srgb,
+          var(--rs-humidify) 14%,
+          var(--card-background-color, var(--primary-background-color))
+        );
         --pill-border: color-mix(in srgb, var(--rs-humidify) 48%, transparent);
         --pill-text: var(--rs-humidify-text);
       }
       :host([tone="dehumidify"]) {
         --pill-icon: var(--rs-dehumidify);
-        --pill-bg: color-mix(in srgb, var(--rs-dehumidify) 14%, var(--card-background-color, var(--primary-background-color)));
+        --pill-bg: color-mix(
+          in srgb,
+          var(--rs-dehumidify) 14%,
+          var(--card-background-color, var(--primary-background-color))
+        );
         --pill-border: color-mix(in srgb, var(--rs-dehumidify) 48%, transparent);
         --pill-text: var(--rs-dehumidify-text);
       }

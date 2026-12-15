@@ -13,7 +13,7 @@ def _schema() -> vol.Schema:
 
 
 def _plant(**extra):
-    return {"id": "p1", "name": "Galmet Glaxia", "plant_type": "pellet_boiler", **extra}
+    return {"id": "p1", "name": "Pellet boiler", "plant_type": "pellet_boiler", **extra}
 
 
 SCHEMATIC = {
